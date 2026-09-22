@@ -592,10 +592,12 @@ try_primary1_state(struct oh_state *state, int currmode, int level, int stats) {
 
   subdomain_id[1] = region_id[1] = -1;
   if (oh_context_is_default_state(state)) oh1_sync_default_state();
-  if (oh_context_is_default_state(state) && Mode_PS(currmode) && FamIndex) {
-    int *fidx = FamIndex,  *fmem = FamMembers;
-    for (i=0; i<nn; i++)  fidx[i] = fmem[i] = i;
-    fidx[nn] = nn;
+  if (Mode_PS(currmode) && state->fam_index && state->fam_members) {
+    for (i=0; i<nn; i++)  state->fam_index[i] = state->fam_members[i] = i;
+    state->fam_index[nn] = nn;
+  } else if (oh_context_is_default_state(state) && Mode_PS(currmode) && FamIndex) {
+    for (i=0; i<nn; i++)  FamIndex[i] = FamMembers[i] = i;
+    FamIndex[nn] = nn;
   }
   if (level>1) return(TRUE);
   for (i=0,s=0; s<ns; s++) {
@@ -1389,14 +1391,20 @@ build_new_comm_state(struct oh_state *state, int currmode, int level,
     if (color!=MPI_UNDEFINED)  comms->body[color] = newcomm;
   }
 
-  if (oh_context_is_default_state(state) && FamIndex) {
-    int *fidx = FamIndex,  *fmem = FamMembers;
+  if (state->fam_index && state->fam_members) {
     for (i=0,j=0; i<nn; i++) {
-      fidx[i] = j;
-      fmem[j++] = i;
-      for (ch=nodes[i].child; ch; ch=ch->sibling, j++)  fmem[j] = ch->id;
+      state->fam_index[i] = j;
+      state->fam_members[j++] = i;
+      for (ch=nodes[i].child; ch; ch=ch->sibling, j++)  state->fam_members[j] = ch->id;
     }
-    fidx[nn] = j;  fmem[j] = root->id;
+    state->fam_index[nn] = j;  state->fam_members[j] = root->id;
+  } else if (oh_context_is_default_state(state) && FamIndex) {
+    for (i=0,j=0; i<nn; i++) {
+      FamIndex[i] = j;
+      FamMembers[j++] = i;
+      for (ch=nodes[i].child; ch; ch=ch->sibling, j++)  FamMembers[j] = ch->id;
+    }
+    FamIndex[nn] = j;  FamMembers[j] = root->id;
   }
   mycomm->prime =
     mynode->comm.prime<0 ? MPI_COMM_NULL : comms->body[mynode->comm.prime];

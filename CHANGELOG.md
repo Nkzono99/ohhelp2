@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Changed
+
+- `move_to_sendbuf_uw()` / `move_to_sendbuf_dw()` compact the particles that
+  stay in the subdomain as contiguous blocks (`compact_upward()` /
+  `compact_downward()`) instead of copying them one at a time. Particle order
+  is unchanged, and a run with no departures before it copies nothing. In a
+  1-rank MPIEMSES3D ESSES run (32^3, 4.2M particles, 30 steps) the run time
+  fell from 8.1 s to 7.45 s. The per-particle destination scan remains serial
+  and is bound by memory bandwidth.
+
+### Verification
+
+- `scripts/test.sh` passes with KUDPC Intel MPI 2023.2
+  (`MPICC=mpiicc MPIFC=mpiifort MPICXX=mpiicpc`); the MPIEMSES3D energy
+  history matches the previous build to 8 digits.
+
 ## v2.3.7 - 2026-11-22
 
 ### Changed

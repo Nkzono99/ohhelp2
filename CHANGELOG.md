@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.3.8 - 2026-12-08
+
 ### Changed
 
 - `move_to_sendbuf_uw()` / `move_to_sendbuf_dw()` compact the particles that

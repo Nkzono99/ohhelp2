@@ -41,6 +41,12 @@ static void  move_to_sendbuf_uw(struct oh_state *state, int ps, int me,
 static void  move_to_sendbuf_dw(struct oh_state *state, int ps, int me,
                                 int *putmes, int ctail, int *ctp, int ntail,
                                 int *ntp);
+static int   compact_upward(struct oh_state *state, int ps, int me,
+                            void *particles, void *sendbuf, int *sbd,
+                            int i, int iend, int j);
+static int   compact_downward(struct oh_state *state, int ps, int me,
+                              void *particles, void *sendbuf, int *sbd,
+                              int i, int ilow, int j);
 static void  move_injected_to_sendbuf(struct oh_state *state);
 static void  move_injected_from_sendbuf(struct oh_state *state,
                                         int *injected, int mysd,
@@ -904,17 +910,8 @@ move_to_sendbuf_uw(struct oh_state *state, int ps, int me, int *putmes,
                                                      sbd[dst]++), part);
         if (dst==me) putme--;
       }
-      for (; i<in; i++) {               /* move upward */
-        void *part=state_particle_at(state, particles, i);
-        int dst=state_particle_subdomain(state, part, ps);
-        if (dst<0) continue;
-        if (dst==me)
-          state_copy_particle(state, state_particle_at(state, particles, j++),
-                              part);
-        else
-          state_copy_particle(state, state_particle_at(state, sendbuf,
-                                                       sbd[dst]++), part);
-      }
+      j = compact_upward(state, ps, me, particles, sendbuf, sbd, i, in, j);
+      i = in;                           /* move upward */
       rbb[s] = state_particle_at(state, particles, j); /* receive to bottom */
     } else if (jn>in) {                 /* downward only and thus skip */
       rbb[s] = state_particle_at(state, particles, j); /* receive to top */
@@ -935,29 +932,11 @@ move_to_sendbuf_uw(struct oh_state *state, int ps, int me, int *putmes,
         if (dst==me && dst>=0)  j++;
       }
       im = i-1; jm = j-1;
-      for (; i<in; i++) {               /* move remainders upward */
-        void *part=state_particle_at(state, particles, i);
-        int dst=state_particle_subdomain(state, part, ps);
-        if (dst<0) continue;
-        if (dst==me)
-          state_copy_particle(state, state_particle_at(state, particles, j++),
-                              part);
-        else
-          state_copy_particle(state, state_particle_at(state, sendbuf,
-                                                       sbd[dst]++), part);
-      }
+      /* move remainders upward */
+      j = compact_upward(state, ps, me, particles, sendbuf, sbd, i, in, j);
       rbb[s] = state_particle_at(state, particles, j); /* receive to bottom */
-      for (i=im,j=jm; i>=ib; i--) {     /* move first half downward if any */
-        void *part=state_particle_at(state, particles, i);
-        int dst=state_particle_subdomain(state, part, ps);
-        if (dst<0) continue;
-        if (dst==me)
-          state_copy_particle(state, state_particle_at(state, particles, j--),
-                              part);
-        else
-          state_copy_particle(state, state_particle_at(state, sendbuf,
-                                                       sbd[dst]++), part);
-      }
+      /* move first half downward if any */
+      compact_downward(state, ps, me, particles, sendbuf, sbd, im, ib, jm);
     }
   }
 }
@@ -984,19 +963,75 @@ move_to_sendbuf_dw(struct oh_state *state, int ps, int me, int *putmes,
                           part);
       if (dst==me) putme--;
     }
-    for (; i>=in; i--) {                /* move downward */
-      void *part=state_particle_at(state, particles, i);
-      int dst=state_particle_subdomain(state, part, ps);
-      if (dst<0) continue;
-      if (dst==me)
-        state_copy_particle(state, state_particle_at(state, particles, j--),
-                            part);
-      else
-        state_copy_particle(state,
-                            state_particle_at(state, sendbuf, sbd[dst]++),
-                            part);
-    }
+    /* move downward */
+    compact_downward(state, ps, me, particles, sendbuf, sbd, i, in, j);
   }
+}
+/* Move particles i, i+1, ..., iend-1 in buffer order. A particle staying in
+   subdomain me goes to the next slot from j (j <= i), one bound for another
+   subdomain to its send buffer slot, and a removed one (dst < 0) is dropped.
+   The result equals moving one particle at a time; consecutive staying
+   particles move as one block, which is a no-op while nothing has left yet.
+   me < 0 (secondary without a family) keeps nothing. Returns the next j. */
+static int
+compact_upward(struct oh_state *state, int ps, int me, void *particles,
+               void *sendbuf, int *sbd, int i, int iend, int j) {
+  int run = i;                          /* first particle of pending block */
+
+  for (; i<iend; i++) {
+    void *part=state_particle_at(state, particles, i);
+    int dst=state_particle_subdomain(state, part, ps);
+    if (dst>=0 && dst==me) continue;
+    if (i>run) {
+      if (j!=run)
+        state_copy_particles(state, state_particle_at(state, particles, j),
+                             state_particle_at(state, particles, run), i-run);
+      j += i-run;
+    }
+    if (dst>=0)
+      state_copy_particle(state, state_particle_at(state, sendbuf, sbd[dst]++),
+                          part);
+    run = i+1;
+  }
+  if (iend>run) {
+    if (j!=run)
+      state_copy_particles(state, state_particle_at(state, particles, j),
+                           state_particle_at(state, particles, run), iend-run);
+    j += iend-run;
+  }
+  return j;
+}
+/* Mirror of compact_upward for particles i, i-1, ..., ilow, filling slots
+   downward from j (j >= i). Returns the next (lower) j. */
+static int
+compact_downward(struct oh_state *state, int ps, int me, void *particles,
+                 void *sendbuf, int *sbd, int i, int ilow, int j) {
+  int top = i;                          /* last particle of pending block */
+
+  for (; i>=ilow; i--) {
+    void *part=state_particle_at(state, particles, i);
+    int dst=state_particle_subdomain(state, part, ps);
+    int n=top-i;
+    if (dst>=0 && dst==me) continue;
+    if (n>0) {
+      if (j!=top)
+        state_copy_particles(state, state_particle_at(state, particles, j-n+1),
+                             state_particle_at(state, particles, i+1), n);
+      j -= n;
+    }
+    if (dst>=0)
+      state_copy_particle(state, state_particle_at(state, sendbuf, sbd[dst]++),
+                          part);
+    top = i-1;
+  }
+  if (top>=ilow) {
+    int n=top-ilow+1;
+    if (j!=top)
+      state_copy_particles(state, state_particle_at(state, particles, j-n+1),
+                           state_particle_at(state, particles, ilow), n);
+    j -= n;
+  }
+  return j;
 }
 static void
 move_injected_to_sendbuf(struct oh_state *state) {

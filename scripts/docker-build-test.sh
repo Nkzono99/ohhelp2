@@ -1146,6 +1146,7 @@ build/docker/test_oh_load_balance
 # translation unit; link its dependencies without a second ohhelp1.o.
 TRANSFER_TEST_OBJS="build/docker/oh_load_balance.o \
 build/docker/oh_particle_adapter.o build/docker/oh_context.o \
+build/docker/oh_particle_storage.o \
 build/docker/ohhelp2.o build/docker/ohhelp3.o"
 for transfer_test in test_transfer_heap test_transfer_rebalance; do
   $MPICC -Iinclude "tests/$transfer_test.c" $TRANSFER_TEST_OBJS -lm \

@@ -68,6 +68,14 @@ calls with unchanged particle ownership. If weighted particles have crossed out
 of the existing family, the migration path still falls back to weighted
 rebalance instead of applying the count-based stable shortcut.
 
+The count-equivalent path has no such restriction. As in the original OhHelp,
+its stable schedule keeps the families and distributes the particles that are
+outside the family of their region (those that crossed a region boundary, and
+those a process has to give up to stay under its limit) among the family
+members; a rebalance happens only when that fails. A simulation moves
+particles across region boundaries in every step, so this is the path that
+keeps secondary mode from rebuilding its families every step.
+
 ## Integer Donor Assignments and Heap Ordering
 
 The count-equivalent compatibility path rounds per-process targets to the

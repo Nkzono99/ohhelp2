@@ -1048,9 +1048,13 @@ compact_upward(struct oh_state *state, int ps, int me, int *sbd,
         int cend = c + CHUNK;
         int k, run = c, n_runs = 0, n_moved = 0, n_out = 0, max_slot = -1;
         if (cend > iend) cend = iend;
-        for (k = c; k < cend; k++) {
-          int dst = nid[k];
-          if (dst >= 0 && dst == me) continue;
+        for (k = c; ; k++) {
+          int dst;
+          /* With me < 0 no particle stays, and a removed one (-1) must not
+             be taken for one that does. */
+          if (me >= 0) k = oh_soa_first_other_region(nid, k, cend, me);
+          if (k >= cend) break;
+          dst = nid[k];
           if (k > run) {
             int len = k - run;
             if (j != run) {
@@ -1167,10 +1171,12 @@ compact_downward(struct oh_state *state, int ps, int me, int *sbd,
         int clow = c - CHUNK + 1;
         int k, top = c, n_runs = 0, n_moved = 0, n_out = 0, max_slot = -1;
         if (clow < ilow) clow = ilow;
-        for (k = c; k >= clow; k--) {
-          int dst = nid[k];
-          int n = top - k;
-          if (dst >= 0 && dst == me) continue;
+        for (k = c; ; k--) {
+          int dst, n;
+          if (me >= 0) k = oh_soa_last_other_region(nid, k, clow, me);
+          if (k < clow) break;
+          dst = nid[k];
+          n = top - k;
           if (n > 0) {
             if (j != top) {
               run_dst[n_runs] = j - n + 1;

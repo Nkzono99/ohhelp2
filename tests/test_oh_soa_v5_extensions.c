@@ -17,7 +17,9 @@ int main(int argc, char **argv) {
   const int n_init_sp1 = 2000;
   const int cap = 180000;
   int pc[OH_DIMENSION], sc[OH_DIMENSION][2], bc[OH_DIMENSION][2] = {{0}};
-  int ft[1][OH_FTYPE_N] = {{1, 0, 1, 0, 0, 0, 1}}, cf[] = {-1};
+  /* One field; the row with a non-positive element size ends the table. */
+  int ft[2][OH_FTYPE_N] = {{1, 0, 1, 0, 0, 0, 1}, {-1, 0, 0, 0, 0, 0, 0}};
+  int cf[] = {-1};
   int fsizes[OH_DIMENSION * 2];
   int sdid[2];
   int *hist, *total, *base;

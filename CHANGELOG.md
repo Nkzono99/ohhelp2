@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+### Fixed
+
+- Count-based secondary mode keeps its families again while particles cross
+  region boundaries. Since v2.3.3 `try_stable1_state()` rejected the stable
+  schedule whenever a single particle was outside the primary/secondary family
+  of its region, which is the case in almost every step of a simulation, so
+  secondary mode rebuilt the families and re-sent the secondary particles in
+  every step. The check now applies to non-uniform weighted balancing only,
+  where the stable path has no way to place such particles; with uniform
+  weights the stable traversals of the original OhHelp place them, as they
+  did up to v2.3.2.
+- The v2.3.3 check was a workaround for a `PARTICLE TRANSFER SCHEDULING ERROR`
+  in an MPIEMSES3D development build (issue #13), whose cause was not found at
+  the time. The new test below passes on the v2.3.2 sources as well, so the
+  stable schedule places crossing particles without the check.
+
+### Verification
+
+- `tests/test_oh_stable_secondary.c` drives `oh1_transbound` with a count-only
+  model (two emitting regions, losses, random walks to adjacent regions) and
+  checks in every step that each region keeps its particles, that no process
+  exceeds the load limit, and that send and receive counts agree. It requires
+  the stable schedule in most secondary steps, and fails with the v2.3.3 check
+  in place (0 stable steps). Passes on KUDPC Intel MPI 2023.2 for 11 process
+  grids from 4x1x1 to 4x4x2, 2x2x8 and 32x1x1.
+
 ## v2.3.8 - 2026-12-08
 
 ### Changed

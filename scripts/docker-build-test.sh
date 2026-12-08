@@ -344,6 +344,12 @@ $MPICC -Iinclude -Isrc/c tests/test_oh_default_family_comms.c \
   -o build/docker/test_oh_default_family_comms
 run_mpi -n 4 build/docker/test_oh_default_family_comms
 run_mpi -n 5 build/docker/test_oh_default_family_comms
+$MPICC -Iinclude tests/test_oh_stable_secondary.c \
+  $C_CORE_OBJS \
+  -o build/docker/test_oh_stable_secondary
+run_mpi -n 4 build/docker/test_oh_stable_secondary
+run_mpi -n 5 build/docker/test_oh_stable_secondary
+run_mpi -n 8 build/docker/test_oh_stable_secondary 2 2 2 200
 $MPICC -Iinclude -Isrc/c tests/test_oh_context_default_region_ids.c \
   $C_CORE_OBJS \
   -o build/docker/test_oh_context_default_region_ids

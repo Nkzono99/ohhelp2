@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Changed
+
+- The SoA compaction of a transbound (`compact_upward()` /
+  `compact_downward()`, `int` region column) finds the particles that leave
+  or are removed by testing 32 region ids with one branch
+  (`oh_soa_first_other_region()` / `oh_soa_last_other_region()`), instead of
+  one particle at a time. This scan runs on one thread, so it held back
+  hybrid runs. Particle order and results are unchanged. MPIEMSES3D ESSES
+  benchmarks on Camphor3, old and new build one after the other in the same
+  allocation, two runs each: 16 ranks x 7 threads with 26 M particles
+  55.5 s / 56.0 s -> 53.3 s / 53.4 s (-4 %); flat MPI (112 or 128 ranks)
+  0.6 % to 1.0 % faster; text diagnostics identical.
+
+### Verification
+
+- `test_oh_soa_storage` compares both scans with a one-by-one search for
+  every start, every end and every position of another id, including the id
+  -1 of a removed particle.
+- `test_oh_soa_v5_extensions` runs five more transbound steps whose leaving
+  particles sit nowhere, at the ends of a scan block and of a 65536-particle
+  chunk, sparsely, densely and everywhere, and checks after every step that
+  the staying particles of each species kept their order and that all
+  columns moved together. The extended test also passes on v2.4.0, and both
+  tests fail when the scan skips the last id of a block.
+
 ## v2.4.0 - 2026-12-09
 
 ### Added

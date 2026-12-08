@@ -59,6 +59,40 @@ void oh_soa_compact_runs(struct oh_soa_storage *storage, const int *run_dst,
                          const int *run_src, const int *run_len, int n_runs,
                          int n_moved);
 int  oh_soa_ensure_compact_scratch(struct oh_soa_storage *storage, int cap);
+
+/* Number of region ids that the two scans below test with one branch. */
+#define OH_SOA_REGION_SCAN_BLOCK 32
+/* First index in [k, kend) whose region id is not me, or kend when all are.
+   Almost every particle stays in its subdomain, so a block of ids is first
+   tested as a whole (a loop without an exit, which compilers vectorize), and
+   only a block that holds another id is searched one by one. */
+static inline int
+oh_soa_first_other_region(const int *nid, int k, int kend, int me) {
+  if (k < kend && nid[k] != me) return k;
+  while (kend - k >= OH_SOA_REGION_SCAN_BLOCK) {
+    int t, differ = 0;
+    for (t = 0; t < OH_SOA_REGION_SCAN_BLOCK; t++) differ |= nid[k + t] ^ me;
+    if (differ) break;
+    k += OH_SOA_REGION_SCAN_BLOCK;
+  }
+  while (k < kend && nid[k] == me) k++;
+  return k;
+}
+/* Last index in [klow, k] whose region id is not me, or klow - 1 when all
+   are. Mirror of oh_soa_first_other_region(). */
+static inline int
+oh_soa_last_other_region(const int *nid, int k, int klow, int me) {
+  if (k >= klow && nid[k] != me) return k;
+  while (k - klow + 1 >= OH_SOA_REGION_SCAN_BLOCK) {
+    const int *block = nid + (k - OH_SOA_REGION_SCAN_BLOCK + 1);
+    int t, differ = 0;
+    for (t = 0; t < OH_SOA_REGION_SCAN_BLOCK; t++) differ |= block[t] ^ me;
+    if (differ) break;
+    k -= OH_SOA_REGION_SCAN_BLOCK;
+  }
+  while (k >= klow && nid[k] == me) k--;
+  return k;
+}
 void oh_soa_unpack(struct oh_soa_storage *storage, int dst,
                    const void *records, int count);
 void oh_soa_gather(struct oh_soa_storage *storage, const int *indices, int count);

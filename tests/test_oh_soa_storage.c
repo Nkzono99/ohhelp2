@@ -8,6 +8,33 @@
 #include "ohhelp1_internal.h"
 #include "oh_context_internal.h"
 
+/* The block scans of the compaction must agree with a one-by-one search for
+   every start, every end and every position of an id other than me,
+   including the id -1 of a removed particle. */
+static void check_region_scans(void) {
+  enum { N = 2 * OH_SOA_REGION_SCAN_BLOCK + 5 };
+  const int me = 3;
+  const int others[] = {-1, 0, 2, INT_MAX};
+  int nid[N];
+  for (int p = -1; p < N; ++p) {
+    const int second[] = {-1, p + 1, p + OH_SOA_REGION_SCAN_BLOCK, N - 1};
+    for (int c = 0; c < 4; ++c) {
+      int q = second[c];
+      for (int i = 0; i < N; ++i) nid[i] = me;
+      if (p >= 0) nid[p] = others[p % 4];
+      if (q >= 0 && q < N) nid[q] = others[(q + 1) % 4];
+      for (int lo = 0; lo <= N; ++lo)
+        for (int hi = lo; hi <= N; ++hi) {
+          int first = lo, last = hi - 1;
+          while (first < hi && nid[first] == me) first++;
+          while (last >= lo && nid[last] == me) last--;
+          assert(oh_soa_first_other_region(nid, lo, hi, me) == first);
+          assert(oh_soa_last_other_region(nid, hi - 1, lo, me) == last);
+        }
+    }
+  }
+}
+
 int main(int argc, char **argv) {
   oh_context *ctx = NULL;
   long long region[8] = {0};
@@ -21,6 +48,7 @@ int main(int argc, char **argv) {
   };
   oh_particle_field bad[3];
   MPI_Init(&argc,&argv);
+  check_region_scans();
   assert(oh_context_create(MPI_COMM_WORLD,&ctx) == MPI_SUCCESS);
   oh_context_configure_particles(ctx,1,20);
   assert(oh_context_set_particle_storage(NULL,OH_PARTICLE_STORAGE_SOA) == MPI_ERR_ARG);

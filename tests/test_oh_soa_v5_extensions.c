@@ -8,7 +8,56 @@
    downward moves, removed particles, multi-species, injections, secondary
    rebalance), fresh_particle_range, preflight_verify(0), get_level3_geometry,
    bind_families, and bind_mycomm_f. With verification off, one rank then
-   rebinds its columns alone; no rank may enter a collective the others skip. */
+   rebinds its columns alone; no rank may enter a collective the others skip.
+
+   The compaction has to keep the staying particles of a species in their
+   order, whatever the positions of the leaving ones. Steps 3 to 7 place them
+   where the block scan of the region ids changes its path: nowhere, at the
+   ends of a scan block and of a 65536-particle chunk, sparsely, densely, and
+   everywhere. */
+enum { N_STEPS = 8 };
+
+/* Deterministic pseudo-random number in [0, m) for particle i of a step. */
+static unsigned draw(int rank, int step, int species, int i, unsigned m) {
+  unsigned v = (unsigned)i * 2654435761u + (unsigned)rank * 40503u +
+               (unsigned)step * 9973u + (unsigned)species * 101u;
+  v ^= v >> 15;  v *= 2246822519u;  v ^= v >> 13;
+  return v % m;
+}
+
+/* Destination of particle i (of count) of a species in steps 3 to 7:
+   the particle's own rank, `to` for a leaving one, -1 for a removed one. */
+static int late_destination(int rank, int step, int species, int i, int count,
+                            int to) {
+  if (species == 0) {
+    switch (step) {
+    case 3: return rank;
+    case 4:
+      if (i == 0 || i == 31 || i == 32 || i == 63 || i == 64 || i == 65 ||
+          i == 65535 || i == 65536 || i == count - 1) return to;
+      if (i == 66 || i == 65534) return -1;
+      return rank;
+    case 5:
+      if (draw(rank, step, species, i, 1000) == 0) return to;
+      if (draw(rank, step, species, i, 3000) == 1) return -1;
+      return rank;
+    case 6:
+      /* Rank 0 loses a third of the species and its neighbor grows, so the
+         next species moves upward on one rank and downward on the other. */
+      if (draw(rank, step, species, i, rank == 0 ? 3 : 40) == 0) return to;
+      return rank;
+    default: return rank;
+    }
+  }
+  switch (step) {
+  case 3: return i == count - 1 ? to : rank;
+  case 4: return (i < 3 || i == count - 1) ? to : rank;
+  case 5: return rank;
+  case 6: return draw(rank, step, species, i, 40) == 0 ? to : rank;
+  default: return to;
+  }
+}
+
 int main(int argc, char **argv) {
   oh_context *ctx;
   int rank, n, s, i;
@@ -28,6 +77,7 @@ int main(int argc, char **argv) {
   struct S_mycommf mycommf;
   double *x, *y, *z, *vx;
   int *nid, *spec, *tag;
+  double *kept_ids;
   void *bases[7];
 
   oh_particle_field fields[] = {
@@ -60,6 +110,7 @@ int main(int argc, char **argv) {
   nid = (int *)calloc((size_t)cap, sizeof(int));
   spec = (int *)calloc((size_t)cap, sizeof(int));
   tag = (int *)calloc((size_t)cap, sizeof(int));
+  kept_ids = (double *)calloc((size_t)cap, sizeof(double));
   bases[0] = x; bases[1] = y; bases[2] = z; bases[3] = vx;
   bases[4] = nid; bases[5] = spec; bases[6] = tag;
 
@@ -92,8 +143,8 @@ int main(int argc, char **argv) {
   for (i = 0; i < n_init_sp0; ++i, ++idx) {
     x[idx] = rank * 8.0 + 4.0;
     y[idx] = 4.0;
-    z[idx] = 4.0;
     vx[idx] = (double)(rank * 1000000 + i);
+    z[idx] = vx[idx] + 0.25;
     nid[idx] = rank;
     spec[idx] = 1;
     tag[idx] = 1; /* staying */
@@ -102,8 +153,8 @@ int main(int argc, char **argv) {
   for (i = 0; i < n_init_sp1; ++i, ++idx) {
     x[idx] = rank * 8.0 + 4.0;
     y[idx] = 4.0;
-    z[idx] = 4.0;
     vx[idx] = (double)(rank * 1000000 + 500000 + i);
+    z[idx] = vx[idx] + 0.25;
     nid[idx] = rank;
     spec[idx] = 2;
     tag[idx] = 1; /* staying */
@@ -122,13 +173,17 @@ int main(int argc, char **argv) {
      and pushes species 2 DOWNWARD (testing compact_downward!), while rank 0's
      species 1 shrinks and pulls species 2 UPWARD (testing compact_upward!). */
   int mode = OH_MODE_NORMAL_PRIMARY;
-  for (int step = 0; step < 3; ++step) {
+  for (int step = 0; step < N_STEPS; ++step) {
     int p0 = total[0], p1 = total[1];
+    int n_kept[2] = {0, 0};
     memset(hist, 0, (size_t)(2 * nspec * n) * sizeof(int));
 
     for (i = 0; i < p0; ++i) {
       int dst = rank;
-      if (i % 100 == 0) {
+      if (step >= 3) {
+        dst = late_destination(rank, step, 0, i, p0, (rank + 1) % n);
+        tag[i] = dst == rank ? 1 : 2;
+      } else if (i % 100 == 0) {
         dst = -1; /* remove */
       } else if (step == 0 && rank == 0 && i < 3000) {
         dst = 1; /* migrate 0 -> 1 to trigger downward shift of species 2 on rank 1 */
@@ -141,10 +196,14 @@ int main(int argc, char **argv) {
       }
       nid[i] = dst;
       if (dst >= 0) hist[0 * n + dst]++;
+      if (dst == rank) kept_ids[n_kept[0]++] = vx[i];
     }
     for (i = p0; i < p0 + p1; ++i) {
       int dst = rank;
-      if ((i - p0) % 41 == 0) {
+      if (step >= 3) {
+        dst = late_destination(rank, step, 1, i - p0, p1, (rank + n - 1) % n);
+        tag[i] = dst == rank ? 1 : 2;
+      } else if ((i - p0) % 41 == 0) {
         dst = -1;
       } else if ((i - p0) % 19 == 0) {
         dst = (rank + n - 1) % n;
@@ -154,12 +213,13 @@ int main(int argc, char **argv) {
       }
       nid[i] = dst;
       if (dst >= 0) hist[1 * n + dst]++;
+      if (dst == rank) kept_ids[p0 + n_kept[1]++] = vx[i];
     }
 
     /* Inject 10 particles per species */
     for (s = 1; s <= nspec; ++s) {
       for (int k = 0; k < 10; ++k) {
-        double ix = rank * 8.0 + 1.0, iy = 1.0, iz = 1.0, ivx = -999.0;
+        double ix = rank * 8.0 + 1.0, iy = 1.0, ivx = -999.0, iz = ivx + 0.25;
         int inid = rank, ispec = s, itag = 2;
         const void *vals[7] = {&ix, &iy, &iz, &ivx, &inid, &ispec, &itag};
         oh_particle_ref ref;
@@ -180,18 +240,25 @@ int main(int argc, char **argv) {
       assert(oh_context_get_fresh_particle_range(ctx, 0, s, &fstart, &fcount) == MPI_SUCCESS);
       assert(fstart >= sp_off && fstart + fcount <= sp_off + total[s]);
       int n_fresh_actual = 0;
+      int n_kept_actual = 0;
+      const double *kept = kept_ids + (s == 0 ? 0 : p0);
       for (i = sp_off; i < sp_off + total[s]; ++i) {
         assert(nid[i] == rank);
         assert(spec[i] == s + 1);
+        assert(z[i] == vx[i] + 0.25); /* the columns moved together */
         int in_fresh = (i >= fstart && i < fstart + fcount);
         if (in_fresh) {
           assert(tag[i] == 2); /* every particle in fresh range MUST be migrated/injected */
           n_fresh_actual++;
         } else {
           assert(tag[i] == 1); /* every particle outside fresh range MUST be staying */
+          /* ... and the staying ones keep their order. */
+          assert(n_kept_actual < n_kept[s] && vx[i] == kept[n_kept_actual]);
+          n_kept_actual++;
         }
       }
       assert(n_fresh_actual == fcount);
+      assert(n_kept_actual == n_kept[s]);
       sp_off += total[s];
     }
     assert(sp_off == base[2]);
@@ -239,6 +306,7 @@ int main(int argc, char **argv) {
 
   oh_context_destroy(ctx);
   free(x); free(y); free(z); free(vx); free(nid); free(spec); free(tag);
+  free(kept_ids);
   free(hist); free(total); free(base); free(sdoms); free(bounds); free(famind); free(fammbr);
   MPI_Finalize();
   if (rank == 0) printf("test_oh_soa_v5_extensions PASSED\n");

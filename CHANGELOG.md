@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.4.1 - 2026-12-09
+
 ### Changed
 
 - The SoA compaction of a transbound (`compact_upward()` /

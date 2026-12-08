@@ -2,8 +2,62 @@
 
 ## Unreleased
 
+### Added
+
+- Native SoA (structure-of-arrays) particle storage for heap-owned Level 2/3
+  contexts and for the Level 4p/4s default context, in C
+  (`oh_particle_storage.h`) and Fortran (`ohhelp_v2`). The application
+  registers one column per particle field (region, coordinates, species and
+  payloads; borrowed or library-owned) and the library moves, sorts and
+  transfers particles in those columns without an AoS copy. AoS stays the
+  default backend and its entry points are unchanged. Usage:
+  `doc/v2/usage/soa-particles.md`; design:
+  `doc/v2/design/particle-storage-backends.md`.
+- Indexed mapping, injection and injected-particle references for SoA
+  particles: `oh_context_map_soa_particle_to_neighbor()` /
+  `..._to_subdomain()`, `oh_context_inject_soa_particle()`,
+  `oh_context_remap_injected_particle_ref()` /
+  `oh_context_remove_injected_particle_ref()`, and the Level 4 counterparts
+  `oh4p_*_soa_particle*()` / `oh4s_*_soa_particle*()`.
+- `oh_context_get_fresh_particle_range()` reports, per subdomain and species,
+  the contiguous slot range that holds the particles received or injected in
+  the last Level 2/3 transbound call, so that an application can process only
+  those. It returns `MPI_ERR_OTHER` when no such range is known (before the
+  first transbound, after `oh_context_set_total_particles()` or an unbind,
+  and after a Level 4 transbound).
+- `oh_context_set_preflight_verify(ctx, 0)` skips the collective
+  backend/schema agreement check before a particle transfer once one transfer
+  has verified it; local capacity checks stay. The default keeps the check.
+  Set it to the same value on all ranks, and back to 1 for the transfer after
+  a change of backend, schema or species count. A rank may rebind its columns
+  alone (to grow its capacity) while the check is off.
+- Heap-context Level 3 helpers for Fortran callers:
+  `oh_context_bind_mycomm_f()`, `oh_context_get_level3_geometry()` and
+  `oh_context_bind_families()` (NULL for both arrays unbinds them).
+
+### Changed
+
+- Every particle transfer is preceded by one small collective check that all
+  ranks selected the same storage backend and schema, for AoS as well; see
+  `oh_context_set_preflight_verify()` above.
+- With OpenMP, SoA compaction of staying particles and typed pack/unpack run
+  column-parallel in chunks.
+- The C sources use C99 declarations in `for` statements, and
+  `src/c/oh_particle_storage.c` is a new translation unit that Level 2 and
+  above link. fpm finds it; a hand-written source list has to add it.
+
 ### Fixed
 
+- Level 4p/4s: the per-grid histogram field declares its halo (2 layers in
+  4p, 3 in 4s) again, so that its field descriptor has the extents the
+  original OhHelp derives from the boundary communication types. In v2.3.8
+  the descriptor was narrower than the histogram arrays (grid+2 against
+  grid+4 in 4p and grid+6 in 4s), which changes the strides used when the
+  histogram is reduced and exchanged between processes.
+- Level 4p/4s: received particles that end exactly at the end of the particle
+  buffer are sorted, and a receive beyond the buffer aborts with `Level 4
+  receive cursor exceeds particle capacity`. In both cases the sort of the
+  received particles was skipped without a message.
 - Count-based secondary mode keeps its families again while particles cross
   region boundaries. Since v2.3.3 `try_stable1_state()` rejected the stable
   schedule whenever a single particle was outside the primary/secondary family
@@ -20,6 +74,17 @@
 
 ### Verification
 
+- New tests `test_oh_soa_storage`, `test_oh_soa_runtime`, `test_oh_soa_guard`,
+  `test_oh_soa_level3`, `test_oh_soa_level4`, `test_oh_soa_v5_extensions`,
+  `test_oh_soa_fortran` and `test_oh_soa_level34_fortran`.
+  `test_oh_soa_v5_extensions` moves more than 65536 particles of a species
+  through the chunked compaction, checks the fresh ranges, and rebinds the
+  columns of one rank while the agreement check is off.
+  `scripts/docker-build-test.sh` passes with KUDPC Intel MPI 2023.2, with and
+  without OpenMP.
+- MPIEMSES3D on the heap-context Level 3 SoA path passes its unit, MPI and
+  integration tests, and its 128-rank ESSES benchmarks give the same energy,
+  charge and current histories as its previous release on the AoS path.
 - `tests/test_oh_stable_secondary.c` drives `oh1_transbound` with a count-only
   model (two emitting regions, losses, random walks to adjacent regions) and
   checks in every step that each region keeps its particles, that no process

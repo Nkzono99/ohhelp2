@@ -68,6 +68,7 @@ struct oh_state {
   int n_of_local_particles_limit;
   int particle_storage;
   int storage_schema_dirty;
+  int storage_schema_verified;
   int skip_preflight_verify;
   long long particle_generation;
   struct oh_soa_storage *soa;
@@ -78,6 +79,7 @@ struct oh_state {
   void **recv_buffer_bases;
   int *fresh_starts;
   int *fresh_counts;
+  int fresh_ranges_valid;
   int *fam_index;
   int *fam_members;
   int owns_level2_storage;

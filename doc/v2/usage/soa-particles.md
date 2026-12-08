@@ -242,6 +242,25 @@ See the executable examples in
 [`test_oh_soa_runtime.c`](../../../tests/test_oh_soa_runtime.c) and
 [`test_oh_soa_fortran.F90`](../../../tests/test_oh_soa_fortran.F90).
 
+## Fresh Ranges and the Agreement Check
+
+After a Level 2/3 transbound,
+`oh_context_get_fresh_particle_range(ctx, ps, species, &start, &count)` gives
+the zero-based slot range `[start, start + count)` of the particles of that
+subdomain and species that arrived by MPI or were injected; the particles
+before it stayed. The call returns `MPI_ERR_OTHER` when no such range is known:
+before the first transbound, after `oh_context_set_total_particles()` or an
+unbind (both regroup the buffer), and after a Level 4 transbound, which sorts
+the particles.
+
+`oh_context_set_preflight_verify(ctx, 0)` removes the collective agreement
+check described below from every transfer after the first verified one. Call
+it with the same value on all ranks. While the check is off, a change of
+backend, schema or species count is not compared between ranks; set it back to
+1 on all ranks for the transfer after such a change. Unbinding and rebinding
+columns on some ranks, for example to grow their capacity, is allowed while it
+is off.
+
 ## MPI Contract and Current Costs
 
 Ranks within a context must select the same backend and SoA schema (including

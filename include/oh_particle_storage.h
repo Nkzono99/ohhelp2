@@ -80,14 +80,21 @@ int oh_context_remap_injected_particle_ref(oh_context *context,
 int oh_context_remove_injected_particle_ref(oh_context *context,
                                            oh_particle_ref ref);
 
-/* Toggle redundant per-step collective preflight validation once the schema
-   has been verified (default 1). Setting 0 keeps local capacity checks while
-   skipping the extra MPI_Allreduce in steady state. */
+/* Toggle the per-transfer collective validation of backend and schema
+   (default 1). With 0, no rank calls the extra MPI_Allreduce once one
+   transfer has verified the agreement; local capacity checks stay. Call it
+   with the same value on every rank. While it is 0 a later change of backend,
+   schema or species count is not compared between ranks: set 1 on all ranks
+   for the transfer after such a change. Rebinding columns on some ranks, for
+   example to grow their capacity, needs no revalidation. */
 int oh_context_set_preflight_verify(oh_context *context, int verify);
 
 /* Query the contiguous 0-based [start, start + count) slot range holding
    newly arrived (MPI) + injected particles for subdomain ps in {0, 1} and
-   species in [0, nspec) after the last transbound. */
+   species in [0, nspec) after the last Level 2/3 transbound. Returns
+   MPI_ERR_OTHER when no such range is known: before the first transbound,
+   after oh_context_set_total_particles() or an unbind (they regroup the
+   buffer), and after a Level 4 transbound (which sorts it). */
 int oh_context_get_fresh_particle_range(const oh_context *context, int ps,
                                         int species, int *start, int *count);
 
@@ -102,7 +109,8 @@ int oh_context_get_level3_geometry(const oh_context *context, int *sdoms,
                                    int *bounds, int bounds_base, int *nbor);
 
 /* Bind caller-owned family index/member arrays (sizes nnode+1 and 2*nnode)
-   to a context and initialize them to identity families. */
+   to a context and initialize them to identity families. Every later
+   rebalance writes them; pass NULL for both to unbind before freeing them. */
 int oh_context_bind_families(oh_context *context, int *famindex, int *members);
 
 #ifdef __cplusplus

@@ -245,7 +245,10 @@ Backend and schema agreement is checked collectively at a common transfer
 preflight point before backend-specific payload communication. Recheck after
 reconfiguration. All ranks participate in deciding whether cached agreement
 needs revalidation; a local dirty flag must not independently select a
-collective call. Schema-field comparison applies to SoA; legacy AoS retains
+collective call. With `oh_context_set_preflight_verify(ctx, 0)` no rank calls
+the collective after the first verified transfer, whatever its dirty flag
+says; the application switches the check back on, on all ranks, after a
+reconfiguration. Schema-field comparison applies to SoA; legacy AoS retains
 its existing datatype contract without requiring field registration. A
 rank-local validation failure must produce a coordinated failure rather than
 letting other ranks enter unmatched MPI calls. Existing AoS setters/binders

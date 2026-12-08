@@ -475,9 +475,18 @@ void oh_storage_unpack_received(struct oh_state *state, void *records, int count
 }
 
 /* All ranks vote on revalidation, even when only one rank was reconfigured.
-   One small reduction is the steady-state cost for both backends. */
+   One small reduction is the steady-state cost for both backends.
+
+   With verification switched off, no rank calls the reduction once the
+   agreement has been verified. The local dirty flag does not bring it back:
+   a rank that rebinds its columns alone would otherwise enter a collective
+   the other ranks skip. A reconfiguration is checked again when the
+   application switches verification back on, on all ranks. */
 void oh_storage_preflight(struct oh_state *state, int level) {
-  if (state->skip_preflight_verify && !state->storage_schema_dirty) {
+  /* The Level 4 transbound sorts the particles after the Level 2 helpers
+     recorded the ranges. */
+  state->fresh_ranges_valid = level < 4;
+  if (state->skip_preflight_verify && state->storage_schema_verified) {
     if (state->particle_storage == OH_PARTICLE_STORAGE_SOA) {
       oh_soa_check_capacity(state, (long long)state->total_parts + state->n_of_injections);
       oh_storage_advance_generation(state);
@@ -506,6 +515,7 @@ void oh_storage_preflight(struct oh_state *state, int level) {
     storage_error(state, "backend/species mismatch or unsupported SoA level/binding");
   if (local[0] == OH_PARTICLE_STORAGE_AOS) {
     state->storage_schema_dirty = 0;
+    state->storage_schema_verified = 1;
     return;
   }
   if (shared[5]) {
@@ -526,6 +536,7 @@ void oh_storage_preflight(struct oh_state *state, int level) {
     }
     state->storage_schema_dirty = 0;
   }
+  state->storage_schema_verified = 1;
   oh_soa_check_capacity(state, (long long)state->total_parts + state->n_of_injections);
   oh_storage_advance_generation(state);
 }
@@ -856,7 +867,8 @@ int oh_context_get_fresh_particle_range(const oh_context *ctx, int ps,
   if (!ctx || !start || !count) return MPI_ERR_ARG;
   if (ps < 0 || ps > 1 || species < 0 || species >= ctx->n_of_species)
     return MPI_ERR_ARG;
-  if (!ctx->fresh_starts || !ctx->fresh_counts) return MPI_ERR_OTHER;
+  if (!ctx->fresh_starts || !ctx->fresh_counts || !ctx->fresh_ranges_valid)
+    return MPI_ERR_OTHER;
   idx = ps * ctx->n_of_species + species;
   *start = ctx->fresh_starts[idx];
   *count = ctx->fresh_counts[idx];
@@ -904,7 +916,11 @@ int oh_context_get_level3_geometry(const oh_context *ctx, int *sdoms,
 
 int oh_context_bind_families(oh_context *ctx, int *famindex, int *members) {
   int nn, i;
-  if (!ctx || !famindex || !members) return MPI_ERR_ARG;
+  if (!ctx || !famindex != !members) return MPI_ERR_ARG;
+  if (!famindex) {
+    ctx->fam_index = ctx->fam_members = NULL;
+    return MPI_SUCCESS;
+  }
   nn = ctx->n_of_nodes;
   for (i = 0; i < nn; ++i) famindex[i] = members[i] = i;
   famindex[nn] = nn;

@@ -7,7 +7,8 @@
 /* Verify fast int-nid chunked SoA compaction (>65536 particles, upward &
    downward moves, removed particles, multi-species, injections, secondary
    rebalance), fresh_particle_range, preflight_verify(0), get_level3_geometry,
-   bind_families, and bind_mycomm_f. */
+   bind_families, and bind_mycomm_f. With verification off, one rank then
+   rebinds its columns alone; no rank may enter a collective the others skip. */
 int main(int argc, char **argv) {
   oh_context *ctx;
   int rank, n, s, i;
@@ -107,6 +108,12 @@ int main(int argc, char **argv) {
     hist[1 * n + rank]++;
   }
   oh_context_set_total_particles(ctx);
+  {
+    int fstart, fcount;
+    /* No transbound yet: there is no fresh range to report. */
+    assert(oh_context_get_fresh_particle_range(ctx, 0, 0, &fstart, &fcount) ==
+           MPI_ERR_OTHER);
+  }
 
   /* Step 1: mixed staying, removed (nid=-1), and migrating particles + injections.
      Rank 0 sends extra species-1 particles to rank 1 so rank 1's species 1 grows
@@ -187,6 +194,46 @@ int main(int argc, char **argv) {
     }
     assert(sp_off == base[2]);
   }
+
+  /* Verification is off since step 1. Rank 0 alone unbinds and rebinds its
+     columns, as an application does to grow one rank's capacity. Every rank
+     then recounts its particles, and the next transbound has to keep them. */
+  {
+    const int kept[2] = {total[0], total[1]};
+    const int nlocal = kept[0] + kept[1];
+    int fstart, fcount;
+
+    if (rank == 0) {
+      oh_context_unbind_particles(ctx);
+      assert(oh_context_bind_soa_particles(ctx, bases, 7, cap,
+                                           OH_PARTICLES_BORROWED) == MPI_SUCCESS);
+    }
+    memset(hist, 0, (size_t)(2 * nspec * n) * sizeof(int));
+    for (i = 0; i < nlocal; ++i) {
+      assert(nid[i] == rank);
+      hist[(spec[i] - 1) * n + rank]++;
+    }
+    oh_context_set_total_particles(ctx);
+    assert(oh_context_get_fresh_particle_range(ctx, 0, 0, &fstart, &fcount) ==
+           MPI_ERR_OTHER);
+
+    mode = oh_context_transbound3(ctx, mode, 0);
+    assert(mode == OH_MODE_NORMAL_PRIMARY);
+    assert(total[0] == kept[0] && total[1] == kept[1]);
+    for (i = 0; i < nlocal; ++i) {
+      assert(nid[i] == rank);
+      assert(spec[i] == (i < kept[0] ? 1 : 2));
+    }
+    for (s = 0; s < nspec; ++s) {
+      assert(oh_context_get_fresh_particle_range(ctx, 0, s, &fstart, &fcount) ==
+             MPI_SUCCESS);
+      assert(fcount == 0);
+    }
+  }
+
+  /* The family arrays can be unbound before they are freed. */
+  assert(oh_context_bind_families(ctx, NULL, fammbr) == MPI_ERR_ARG);
+  assert(oh_context_bind_families(ctx, NULL, NULL) == MPI_SUCCESS);
 
   oh_context_destroy(ctx);
   free(x); free(y); free(z); free(vx); free(nid); free(spec); free(tag);

@@ -236,6 +236,8 @@ $MPICC -Iinclude -Isrc/c tests/test_oh_soa_runtime.c $C_CORE_OBJS \
   -o build/docker/test_oh_soa_runtime
 $MPICC -Iinclude tests/test_oh_soa_guard.c $C_CORE_OBJS \
   -o build/docker/test_oh_soa_guard
+$MPICC -Iinclude -Isrc/c tests/test_oh_soa_v5_extensions.c $C_CORE_OBJS \
+  -o build/docker/test_oh_soa_v5_extensions
 $FC $FC_MPI_COMPILE_FLAGS -cpp -Iinclude -Ibuild/docker $FC_MOD_MAIN \
   tests/test_oh_soa_fortran.F90 $F_V2_CORE_OBJS \
   -o build/docker/test_oh_soa_fortran
@@ -243,6 +245,8 @@ run_mpi -n 1 build/docker/test_oh_soa_storage
 run_mpi -n 1 build/docker/test_oh_soa_runtime
 run_mpi -n 2 build/docker/test_oh_soa_runtime
 run_mpi -n 3 build/docker/test_oh_soa_runtime
+run_mpi -n 2 build/docker/test_oh_soa_v5_extensions
+run_mpi -n 3 build/docker/test_oh_soa_v5_extensions
 run_mpi -n 2 build/docker/test_oh_soa_fortran
 
 $MPICC -Iinclude tests/test_oh_soa_level3.c $C_CORE_OBJS -o build/docker/test_oh_soa_level3

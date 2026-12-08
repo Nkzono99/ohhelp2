@@ -281,6 +281,7 @@ free_context_level2_storage(struct oh_state *context) {
   free(context->recv_buffer_bases);
   free(context->fresh_starts);
   free(context->fresh_counts);
+  context->fresh_ranges_valid = 0;
   free(context->send_buffer_disps);
   free(context->recv_buffer_disps);
   free(context->requests);

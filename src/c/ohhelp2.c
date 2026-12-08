@@ -1667,6 +1667,8 @@ oh2_set_total_particles() {
 void
 oh2_set_total_particles_state(struct oh_state *state) {
   if (!state) state = oh1_state();
+  /* Regrouping the buffer moves the particles of the last transbound. */
+  state->fresh_ranges_valid = 0;
   if (state->n_of_injections) finalize_injected_particles_state(state);
   if (state->particle_storage == OH_PARTICLE_STORAGE_SOA)
     oh_storage_advance_generation(state);

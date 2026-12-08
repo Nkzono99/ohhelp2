@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.4.0 - 2026-12-09
+
 ### Added
 
 - Native SoA (structure-of-arrays) particle storage for heap-owned Level 2/3

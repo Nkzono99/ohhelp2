@@ -247,6 +247,8 @@ run_mpi -n 2 build/docker/test_oh_soa_runtime
 run_mpi -n 3 build/docker/test_oh_soa_runtime
 run_mpi -n 2 build/docker/test_oh_soa_v5_extensions
 run_mpi -n 3 build/docker/test_oh_soa_v5_extensions
+run_mpi -n 2 build/docker/test_oh_soa_v5_extensions unordered
+run_mpi -n 3 build/docker/test_oh_soa_v5_extensions unordered
 run_mpi -n 2 build/docker/test_oh_soa_fortran
 
 $MPICC -Iinclude tests/test_oh_soa_level3.c $C_CORE_OBJS -o build/docker/test_oh_soa_level3

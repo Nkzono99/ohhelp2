@@ -837,7 +837,9 @@ schedule_particle_exchange_state(struct oh_state *state, int reb) {
   context.comidx = 0;
   context.spec = 0;  context.dones = 0;  context.donen = 0;
   for (i=0; i<nn; i++) temp[i] = 0;
-  temp[context.sender] = 1;
+  /* Without a first neighbor the sender is negative (-(nn+1) for none,
+     -(id+1) for a repeated one) and there is nothing to mark. */
+  if (context.sender>=0) temp[context.sender] = 1;
   if (reb>0) {
     mynode = nodesnext + me;
     for (ch=mynode->child; ch; ch=ch->sibling)

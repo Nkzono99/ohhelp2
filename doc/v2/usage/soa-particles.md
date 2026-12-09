@@ -242,7 +242,7 @@ See the executable examples in
 [`test_oh_soa_runtime.c`](../../../tests/test_oh_soa_runtime.c) and
 [`test_oh_soa_fortran.F90`](../../../tests/test_oh_soa_fortran.F90).
 
-## Fresh Ranges and the Agreement Check
+## Fresh Ranges, Compaction Order and the Agreement Check
 
 After a Level 2/3 transbound,
 `oh_context_get_fresh_particle_range(ctx, ps, species, &start, &count)` gives
@@ -252,6 +252,19 @@ before it stayed. The call returns `MPI_ERR_OTHER` when no such range is known:
 before the first transbound, after `oh_context_set_total_particles()` or an
 unbind (both regroup the buffer), and after a Level 4 transbound, which sorts
 the particles.
+
+By default a transbound keeps the staying particles of a species in their
+buffer order: when a particle leaves or is removed, every particle behind it
+moves up by one slot, so one leaving particle near the start of a species
+copies almost the whole species. `oh_context_set_stable_compaction(ctx, 0)`
+fills a freed slot with a staying particle from the end of the species
+instead. The number of copied particles is then the number of freed slots,
+and the staying particles of a species are left in no particular order. The
+particles, the counts per species and the slots of the fresh range are the
+same in both modes. Use it when the application does not rely on the order,
+for example because it sorts the particles itself. The setting is local to a
+rank, can change between transbounds, and affects only SoA storage with an
+`int` region column on levels 2 and 3.
 
 `oh_context_set_preflight_verify(ctx, 0)` removes the collective agreement
 check described below from every transfer after the first verified one. Call

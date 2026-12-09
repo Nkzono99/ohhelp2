@@ -2,6 +2,50 @@
 
 ## Unreleased
 
+### Added
+
+- `oh_context_set_stable_compaction(ctx, 0)` (C and Fortran `ohhelp_v2`)
+  lets a Level 2/3 transbound close the slots of leaving SoA particles
+  without keeping the buffer order: a freed slot is filled with a staying
+  particle from the end of the species. The stable compaction (default,
+  unchanged) copies every particle behind the first freed slot, which in
+  practice is the whole species in every transbound; the unordered one
+  copies as many particles as there are freed slots. The particles, the
+  counts and the slots of the fresh range are the same in both modes; only
+  the order of the staying particles of a species differs. It applies to SoA
+  storage with an `int` region column. Usage:
+  `doc/v2/usage/soa-particles.md`. MPIEMSES3D ESSES benchmarks on Camphor3,
+  stable and unordered build one after the other in the same allocation,
+  two runs each: hole, 128 ranks, 63.3 s / 62.9 s -> 55.6 s / 55.5 s
+  (-11.9 %); probe, 112 ranks, 206 M particles, 46.8 s / 46.8 s ->
+  40.5 s / 40.5 s (-13.5 %); spacecraft, 112 ranks, 264 M particles,
+  66.8 s / 66.8 s -> 59.1 s / 58.9 s (-11.6 %); hole, 16 ranks x 7 threads,
+  52.8 s / 52.3 s -> 48.1 s / 48.1 s (-8.5 %). The application's results
+  change at rounding level, because sums over the particles of a cell run
+  in another order.
+
+### Fixed
+
+- The schedule of a transbound in normal secondary mode wrote one `int` in
+  front of its work array when the rank has no first neighbor: a Level 1/2
+  context whose application sets no neighbors, or one whose neighbor 0 is
+  absent. The write is inherited from OhHelp 1.1.1
+  (`TempArray[DstNeighbors[0]]`). With heap-allocated contexts it could
+  damage the allocator's bookkeeping; `test_oh_soa_runtime` on 3 ranks,
+  built with `mpiicc -qopenmp`, ended with a segmentation fault in 11 of 50
+  runs of v2.4.1. Level 3 and 4 contexts always have a first neighbor and were not
+  affected.
+
+### Verification
+
+- `test_oh_soa_v5_extensions unordered` runs the transbound steps of the
+  test with the unordered compaction and checks after every step that the
+  staying particles of each species are the same set, that all columns moved
+  together, that the fresh range holds exactly the arrived and injected
+  particles, and that the order did change. A new step moves the second
+  species by more than its own size, upward on one rank and downward on the
+  other, in both modes.
+
 ## v2.4.1 - 2026-12-09
 
 ### Changed

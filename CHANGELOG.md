@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.5.0 - 2026-12-09
+
 ### Added
 
 - `oh_context_set_stable_compaction(ctx, 0)` (C and Fortran `ohhelp_v2`)

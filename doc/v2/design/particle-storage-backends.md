@@ -191,6 +191,19 @@ An arbitrary in-place permutation needs scratch storage or a cycle algorithm;
 independent forward copies are not sufficient. Range copies must also handle
 both upward and downward compaction, as the existing Level 2 loops do.
 
+Level 2/3 compaction has two forms for SoA storage with an `int` region
+column. The stable form (default) keeps the staying particles of a species in
+buffer order and copies every particle behind the first freed slot. The
+unordered form (`oh_context_set_stable_compaction(ctx, 0)`,
+`compact_unordered()`) first sends the leaving particles and lists the slots
+of the block that hold no staying particle. The staying particles then have
+to fill a target range whose position follows from the counts, as in the
+stable form. Each target slot without a staying particle, either a listed
+slot or a slot outside the block, receives one staying particle from outside
+the target; no slot is both a source and a destination, so the copies need no
+ordering. Both forms read and write the same slot ranges, send the same
+particles and report the same fresh range.
+
 Dispatch once per bulk operation where possible. Preserve the current AoS
 integer-field fast path and direct record copies. SoA implementations can loop
 over contiguous fields without invoking a generic callback for each scalar.

@@ -54,6 +54,8 @@ static int   compact_upward(struct oh_state *state, int ps, int me,
                             int *sbd, int i, int iend, int j);
 static int   compact_downward(struct oh_state *state, int ps, int me,
                               int *sbd, int i, int ilow, int j);
+static int   compact_unordered(struct oh_state *state, int me, int *sbd,
+                               int lo, int hi, int anchor, int downward);
 static void  move_injected_to_sendbuf(struct oh_state *state);
 static void  move_injected_from_sendbuf(struct oh_state *state,
                                         int *injected, int mysd,
@@ -1019,12 +1021,127 @@ move_to_sendbuf_dw(struct oh_state *state, int ps, int me, int *putmes,
     }
   }
 }
+/* First index of the ascending array a[0..n) whose value is not below v. */
+static int
+lower_bound_int(const int *a, int n, int v) {
+  int lo = 0, hi = n;
+  while (lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (a[mid] < v) lo = mid + 1; else hi = mid;
+  }
+  return lo;
+}
+/* Slots of [a, b) that are not in the ascending list holes[0..nh), in
+   ascending order. Returns their number. */
+static int
+collect_staying_slots(const int *holes, int nh, int a, int b, int *out) {
+  int n = 0, p, hp;
+  if (b <= a) return 0;
+  hp = lower_bound_int(holes, nh, a);
+  for (p = a; p < b; p++) {
+    if (hp < nh && holes[hp] == p) { hp++; continue; }
+    out[n++] = p;
+  }
+  return n;
+}
+/* Compaction that does not keep the buffer order, for SoA storage with an
+   int region column (oh_context_set_stable_compaction(context, 0)).
+   The block is [lo, hi). A particle bound for another subdomain goes to its
+   send buffer slot and a removed one (region id < 0) is dropped, as in
+   compact_upward(). The nstay staying particles end up in the target range,
+   [anchor, anchor + nstay) or, with downward set, [anchor - nstay + 1,
+   anchor]. A target slot that holds no staying particle, because its
+   particle leaves or because it lies outside the block, receives a staying
+   particle from a slot outside the target; all other particles stay where
+   they are. The number of copied particles is therefore the number of such
+   slots, and not the number of particles behind the first freed slot.
+   me < 0 keeps nothing. Returns nstay. */
+static int
+compact_unordered(struct oh_state *state, int me, int *sbd,
+                  int lo, int hi, int anchor, int downward) {
+  struct oh_soa_storage *s = state->soa;
+  const int CHUNK = 65536;
+  const int *nid = (const int*)s->bases[s->region_field];
+  const int nn = state->n_of_nodes;
+  void *sendbuf = state->send_buffer;
+  int *out_src = s->compact_out_src;
+  int *out_slot = s->compact_out_slot;
+  int *holes, *move_dst, *move_src;
+  int nh = 0, c, k, nstay, tlo, thi, nmove, nd, nsrc;
+  int front_end, back_begin, hlo, hhi;
+
+  /* Send the leaving particles and list the slots without a staying one. */
+  for (c = lo; c < hi; c += CHUNK) {
+    int cend = (hi - c > CHUNK) ? c + CHUNK : hi;
+    int n_out = 0, max_slot = -1;
+    for (k = c; ; k++) {
+      int dst;
+      if (me >= 0) k = oh_soa_first_other_region(nid, k, cend, me);
+      if (k >= cend) break;
+      dst = nid[k];
+      if (nh == s->compact_holes_cap &&
+          !oh_soa_ensure_hole_scratch(s, nh + 1))
+        local_errstop("out of memory in the compaction of SoA particles");
+      s->compact_holes[nh++] = k;
+      if (dst >= 0) {
+        int slot;
+        if (dst >= nn)
+          (void)state_checked_particle_destination(state, dst, "SoA region");
+        slot = sbd[dst]++;
+        if (slot > max_slot) max_slot = slot;
+        out_src[n_out] = k;
+        out_slot[n_out] = slot;
+        n_out++;
+      }
+    }
+    if (n_out > 0) {
+      oh_soa_check_capacity(state, (long long)max_slot + 1);
+      oh_soa_pack_indexed(s, sendbuf, out_slot, out_src, n_out);
+    }
+  }
+  holes = s->compact_holes;
+  nstay = (hi - lo) - nh;
+  if (nstay == 0) return 0;
+  if (downward) { thi = anchor + 1;  tlo = thi - nstay; }
+  else          { tlo = anchor;      thi = tlo + nstay; }
+
+  /* Target slots to fill: those in front of the block, the listed slots
+     inside both the block and the target, and those behind the block. */
+  front_end = thi < lo ? thi : lo;
+  back_begin = tlo > hi ? tlo : hi;
+  hlo = lower_bound_int(holes, nh, tlo > lo ? tlo : lo);
+  hhi = lower_bound_int(holes, nh, thi < hi ? thi : hi);
+  nmove = 0;
+  if (front_end > tlo) nmove += front_end - tlo;
+  if (hhi > hlo) nmove += hhi - hlo;
+  if (thi > back_begin) nmove += thi - back_begin;
+  if (nmove == 0) return nstay;
+  if (!oh_soa_ensure_move_scratch(s, nmove))
+    local_errstop("out of memory in the compaction of SoA particles");
+  move_dst = s->compact_move_dst;
+  move_src = s->compact_move_src;
+  nd = 0;
+  for (k = tlo; k < front_end; k++) move_dst[nd++] = k;
+  for (k = hlo; k < hhi; k++) move_dst[nd++] = holes[k];
+  for (k = back_begin; k < thi; k++) move_dst[nd++] = k;
+  /* Staying particles outside the target: in front of it and behind it. */
+  nsrc = collect_staying_slots(holes, nh, lo, hi < tlo ? hi : tlo, move_src);
+  nsrc += collect_staying_slots(holes, nh, lo > thi ? lo : thi, hi,
+                                move_src + nsrc);
+  if (nd != nmove || nsrc != nmove)
+    local_errstop("inconsistent move lists in the compaction of SoA particles");
+  oh_soa_move_indexed(s, move_dst, move_src, nmove);
+  return nstay;
+}
 /* Move particles i, i+1, ..., iend-1 in buffer order. A particle staying in
    subdomain me goes to the next slot from j (j <= i), one bound for another
    subdomain to its send buffer slot, and a removed one (dst < 0) is dropped.
    The result equals moving one particle at a time; consecutive staying
    particles move as one block, which is a no-op while nothing has left yet.
-   me < 0 (secondary without a family) keeps nothing. Returns the next j. */
+   me < 0 (secondary without a family) keeps nothing. Returns the next j.
+   With oh_context_set_stable_compaction(context, 0), SoA storage with an int
+   region column uses compact_unordered() instead: the staying particles
+   occupy the same slots, in another order. */
 static int
 compact_upward(struct oh_state *state, int ps, int me, int *sbd,
                int i, int iend, int j) {
@@ -1044,6 +1161,8 @@ compact_upward(struct oh_state *state, int ps, int me, int *sbd,
       int *out_src = s->compact_out_src;
       int *out_slot = s->compact_out_slot;
       int c;
+      if (state->unordered_compaction)
+        return j + compact_unordered(state, me, sbd, i, iend, j, 0);
       for (c = i; c < iend; c += CHUNK) {
         int cend = c + CHUNK;
         int k, run = c, n_runs = 0, n_moved = 0, n_out = 0, max_slot = -1;
@@ -1167,6 +1286,8 @@ compact_downward(struct oh_state *state, int ps, int me, int *sbd,
       int *out_src = s->compact_out_src;
       int *out_slot = s->compact_out_slot;
       int c;
+      if (state->unordered_compaction)
+        return j - compact_unordered(state, me, sbd, ilow, i + 1, j, 1);
       for (c = i; c >= ilow; c -= CHUNK) {
         int clow = c - CHUNK + 1;
         int k, top = c, n_runs = 0, n_moved = 0, n_out = 0, max_slot = -1;

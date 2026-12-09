@@ -730,6 +730,7 @@ oh_context_create(MPI_Comm comm, struct oh_state **context) {
   created->particle_buffer_ownership = OH_PARTICLES_BORROWED;
   created->particle_base_ownership = OH_PARTICLES_BORROWED;
   created->skip_preflight_verify = 0;
+  created->unordered_compaction = 0;
   *context = created;
   return MPI_SUCCESS;
 }

@@ -173,6 +173,9 @@ void oh_soa_destroy(struct oh_soa_storage *s) {
   free(s->compact_len);
   free(s->compact_out_src);
   free(s->compact_out_slot);
+  free(s->compact_holes);
+  free(s->compact_move_dst);
+  free(s->compact_move_src);
   free(s);
 }
 
@@ -359,6 +362,58 @@ int oh_soa_ensure_compact_scratch(struct oh_soa_storage *s, int cap) {
   s->compact_out_src = osrc;
   s->compact_out_slot = oslot;
   s->compact_cap = cap;
+  return 1;
+}
+
+void oh_soa_move_indexed(struct oh_soa_storage *s, const int *dst,
+                         const int *src, int n) {
+  if (n <= 0) return;
+#ifdef _OPENMP
+#pragma omp parallel for schedule(dynamic, 1) if (n >= 4096)
+#endif
+  for (int f = 0; f < s->nfields; ++f) {
+    char *base = (char*)s->bases[f];
+    size_t sz = s->fields[f].size;
+    if (sz == 8) {
+      uint64_t *col = (uint64_t*)base;
+      for (int k = 0; k < n; ++k) col[dst[k]] = col[src[k]];
+    } else if (sz == 4) {
+      uint32_t *col = (uint32_t*)base;
+      for (int k = 0; k < n; ++k) col[dst[k]] = col[src[k]];
+    } else {
+      for (int k = 0; k < n; ++k)
+        memcpy(base + (size_t)dst[k] * sz, base + (size_t)src[k] * sz, sz);
+    }
+  }
+}
+
+int oh_soa_ensure_hole_scratch(struct oh_soa_storage *s, int cap) {
+  if (s->compact_holes_cap >= cap) return 1;
+  int grown_cap = s->compact_holes_cap < 2048 ? 4096
+                                              : s->compact_holes_cap * 2;
+  if (grown_cap < cap) grown_cap = cap;
+  int *grown = (int*)realloc(s->compact_holes,
+                             (size_t)grown_cap * sizeof(int));
+  if (!grown) return 0;
+  s->compact_holes = grown;
+  s->compact_holes_cap = grown_cap;
+  return 1;
+}
+
+int oh_soa_ensure_move_scratch(struct oh_soa_storage *s, int cap) {
+  if (s->compact_move_cap >= cap) return 1;
+  int grown_cap = cap + cap / 2 + 4096;
+  int *dst = (int*)malloc((size_t)grown_cap * sizeof(int));
+  int *src = (int*)malloc((size_t)grown_cap * sizeof(int));
+  if (!dst || !src) {
+    free(dst); free(src);
+    return 0;
+  }
+  free(s->compact_move_dst);
+  free(s->compact_move_src);
+  s->compact_move_dst = dst;
+  s->compact_move_src = src;
+  s->compact_move_cap = grown_cap;
   return 1;
 }
 
@@ -872,6 +927,12 @@ int oh_context_get_fresh_particle_range(const oh_context *ctx, int ps,
   idx = ps * ctx->n_of_species + species;
   *start = ctx->fresh_starts[idx];
   *count = ctx->fresh_counts[idx];
+  return MPI_SUCCESS;
+}
+
+int oh_context_set_stable_compaction(oh_context *ctx, int stable) {
+  if (!ctx) return MPI_ERR_ARG;
+  ctx->unordered_compaction = stable ? 0 : 1;
   return MPI_SUCCESS;
 }
 

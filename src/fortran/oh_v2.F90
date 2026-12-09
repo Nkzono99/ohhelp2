@@ -69,6 +69,7 @@ module ohhelp_v2
   public :: oh_context_remap_injected_particle_ref
   public :: oh_context_remove_injected_particle_ref, oh_soa_column
   public :: oh_context_set_preflight_verify
+  public :: oh_context_set_stable_compaction
   public :: oh_context_get_fresh_particle_range
   public :: oh_context_bind_mycomm_f
   public :: oh_context_get_level3_geometry
@@ -309,6 +310,13 @@ module ohhelp_v2
       import :: c_ptr, c_int
       type(c_ptr), value :: ctx
       integer(c_int), value :: verify
+      integer(c_int) :: ierr
+    end function
+    function c_oh_context_set_stable_compaction(ctx, stable) &
+        bind(C, name="oh_context_set_stable_compaction") result(ierr)
+      import :: c_ptr, c_int
+      type(c_ptr), value :: ctx
+      integer(c_int), value :: stable
       integer(c_int) :: ierr
     end function
     function c_oh_context_get_fresh_particle_range(ctx, ps, species, start, count) &
@@ -1640,6 +1648,13 @@ contains
     integer(c_int), intent(in) :: verify
     integer(c_int), intent(out) :: ierr
     ierr = c_oh_context_set_preflight_verify(context%ptr, verify)
+  end subroutine
+
+  subroutine oh_context_set_stable_compaction(context, stable, ierr)
+    type(oh_context_handle), intent(in) :: context
+    integer(c_int), intent(in) :: stable
+    integer(c_int), intent(out) :: ierr
+    ierr = c_oh_context_set_stable_compaction(context%ptr, stable)
   end subroutine
 
   subroutine oh_context_get_fresh_particle_range(context, ps, species, start, count, ierr)

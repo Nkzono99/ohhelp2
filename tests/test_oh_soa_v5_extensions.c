@@ -14,8 +14,20 @@
    order, whatever the positions of the leaving ones. Steps 3 to 7 place them
    where the block scan of the region ids changes its path: nowhere, at the
    ends of a scan block and of a 65536-particle chunk, sparsely, densely, and
-   everywhere. */
-enum { N_STEPS = 8 };
+   everywhere. In step 8 rank 0 gives away almost all of its first species,
+   so the second species moves by more than its own size, upward on rank 0
+   and downward on rank 1.
+
+   With the argument "unordered" the test calls
+   oh_context_set_stable_compaction(ctx, 0). The staying particles of a
+   species then have to be the same set, in any order, and step 4 has to
+   change the order, which shows that the unordered path ran. */
+enum { N_STEPS = 9 };
+
+static int compare_double(const void *a, const void *b) {
+  double x = *(const double *)a, y = *(const double *)b;
+  return (x > y) - (x < y);
+}
 
 /* Deterministic pseudo-random number in [0, m) for particle i of a step. */
 static unsigned draw(int rank, int step, int species, int i, unsigned m) {
@@ -46,6 +58,9 @@ static int late_destination(int rank, int step, int species, int i, int count,
          next species moves upward on one rank and downward on the other. */
       if (draw(rank, step, species, i, rank == 0 ? 3 : 40) == 0) return to;
       return rank;
+    case 8:
+      if (rank == 0 && draw(rank, step, species, i, 20) != 0) return to;
+      return rank;
     default: return rank;
     }
   }
@@ -54,6 +69,7 @@ static int late_destination(int rank, int step, int species, int i, int count,
   case 4: return (i < 3 || i == count - 1) ? to : rank;
   case 5: return rank;
   case 6: return draw(rank, step, species, i, 40) == 0 ? to : rank;
+  case 8: return rank;
   default: return to;
   }
 }
@@ -77,8 +93,9 @@ int main(int argc, char **argv) {
   struct S_mycommf mycommf;
   double *x, *y, *z, *vx;
   int *nid, *spec, *tag;
-  double *kept_ids;
+  double *kept_ids, *stay_ids;
   void *bases[7];
+  const int unordered = argc > 1 && strcmp(argv[1], "unordered") == 0;
 
   oh_particle_field fields[] = {
     {0, OH_PARTICLE_FIELD_DOUBLE, OH_PARTICLE_ROLE_X, sizeof(double)},
@@ -111,6 +128,7 @@ int main(int argc, char **argv) {
   spec = (int *)calloc((size_t)cap, sizeof(int));
   tag = (int *)calloc((size_t)cap, sizeof(int));
   kept_ids = (double *)calloc((size_t)cap, sizeof(double));
+  stay_ids = (double *)calloc((size_t)cap, sizeof(double));
   bases[0] = x; bases[1] = y; bases[2] = z; bases[3] = vx;
   bases[4] = nid; bases[5] = spec; bases[6] = tag;
 
@@ -118,6 +136,9 @@ int main(int argc, char **argv) {
   oh_context_configure_particles(ctx, nspec, 100);
   assert(oh_context_set_particle_storage(ctx, OH_PARTICLE_STORAGE_SOA) == MPI_SUCCESS);
   assert(oh_context_configure_soa(ctx, fields, 7, 1) == MPI_SUCCESS);
+  assert(oh_context_set_stable_compaction(NULL, 0) == MPI_ERR_ARG);
+  if (unordered)
+    assert(oh_context_set_stable_compaction(ctx, 0) == MPI_SUCCESS);
 
   for (int d = 0; d < OH_DIMENSION; ++d) {
     pc[d] = (d == 0) ? n : 1;
@@ -241,7 +262,8 @@ int main(int argc, char **argv) {
       assert(fstart >= sp_off && fstart + fcount <= sp_off + total[s]);
       int n_fresh_actual = 0;
       int n_kept_actual = 0;
-      const double *kept = kept_ids + (s == 0 ? 0 : p0);
+      int n_out_of_order = 0;
+      double *kept = kept_ids + (s == 0 ? 0 : p0);
       for (i = sp_off; i < sp_off + total[s]; ++i) {
         assert(nid[i] == rank);
         assert(spec[i] == s + 1);
@@ -252,13 +274,25 @@ int main(int argc, char **argv) {
           n_fresh_actual++;
         } else {
           assert(tag[i] == 1); /* every particle outside fresh range MUST be staying */
-          /* ... and the staying ones keep their order. */
-          assert(n_kept_actual < n_kept[s] && vx[i] == kept[n_kept_actual]);
-          n_kept_actual++;
+          assert(n_kept_actual < n_kept[s]);
+          if (vx[i] != kept[n_kept_actual]) n_out_of_order++;
+          stay_ids[n_kept_actual++] = vx[i];
         }
       }
       assert(n_fresh_actual == fcount);
       assert(n_kept_actual == n_kept[s]);
+      if (unordered) {
+        /* The staying particles are the same ones, each exactly once. */
+        qsort(kept, (size_t)n_kept[s], sizeof(double), compare_double);
+        qsort(stay_ids, (size_t)n_kept_actual, sizeof(double), compare_double);
+        for (i = 0; i < n_kept_actual; ++i) assert(stay_ids[i] == kept[i]);
+        /* Step 4 frees slot 0 of the first species, which the unordered
+           path fills from the end of the species. */
+        if (step == 4 && s == 0) assert(n_out_of_order > 0);
+      } else {
+        /* ... and the staying ones keep their order. */
+        assert(n_out_of_order == 0);
+      }
       sp_off += total[s];
     }
     assert(sp_off == base[2]);
@@ -306,9 +340,10 @@ int main(int argc, char **argv) {
 
   oh_context_destroy(ctx);
   free(x); free(y); free(z); free(vx); free(nid); free(spec); free(tag);
-  free(kept_ids);
+  free(kept_ids); free(stay_ids);
   free(hist); free(total); free(base); free(sdoms); free(bounds); free(famind); free(fammbr);
   MPI_Finalize();
-  if (rank == 0) printf("test_oh_soa_v5_extensions PASSED\n");
+  if (rank == 0)
+    printf("test_oh_soa_v5_extensions%s PASSED\n", unordered ? " (unordered)" : "");
   return 0;
 }

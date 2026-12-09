@@ -33,6 +33,13 @@ struct oh_soa_storage {
   int *compact_out_src;
   int *compact_out_slot;
   int compact_cap;
+  /* Unordered compaction: slots of a block that hold no staying particle,
+     and the (destination, source) slots of the particles to move. */
+  int *compact_holes;
+  int compact_holes_cap;
+  int *compact_move_dst;
+  int *compact_move_src;
+  int compact_move_cap;
 };
 
 void oh_soa_destroy(struct oh_soa_storage *storage);
@@ -59,6 +66,14 @@ void oh_soa_compact_runs(struct oh_soa_storage *storage, const int *run_dst,
                          const int *run_src, const int *run_len, int n_runs,
                          int n_moved);
 int  oh_soa_ensure_compact_scratch(struct oh_soa_storage *storage, int cap);
+/* Copy particle src[k] to slot dst[k] for k = 0, ..., n-1. No slot may be
+   both a source and a destination. */
+void oh_soa_move_indexed(struct oh_soa_storage *storage, const int *dst,
+                         const int *src, int n);
+/* Make room for cap entries in compact_holes, keeping its contents, or in
+   compact_move_dst and compact_move_src. Return 0 when out of memory. */
+int  oh_soa_ensure_hole_scratch(struct oh_soa_storage *storage, int cap);
+int  oh_soa_ensure_move_scratch(struct oh_soa_storage *storage, int cap);
 
 /* Number of region ids that the two scans below test with one branch. */
 #define OH_SOA_REGION_SCAN_BLOCK 32

@@ -70,6 +70,7 @@ struct oh_state {
   int storage_schema_dirty;
   int storage_schema_verified;
   int skip_preflight_verify;
+  int unordered_compaction;
   long long particle_generation;
   struct oh_soa_storage *soa;
   void *particles;

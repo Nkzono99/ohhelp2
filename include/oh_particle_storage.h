@@ -89,6 +89,19 @@ int oh_context_remove_injected_particle_ref(oh_context *context,
    example to grow their capacity, needs no revalidation. */
 int oh_context_set_preflight_verify(oh_context *context, int verify);
 
+/* Choose how a Level 2/3 transbound closes the slots of the SoA particles
+   that leave or are removed (default 1). With 1 the staying particles of a
+   species keep their buffer order, which moves every particle behind the
+   first freed slot. With 0 a freed slot is filled with a staying particle
+   taken from the end of the species, so the number of moved particles is
+   that of the freed slots, and the staying particles of a species are left
+   in no particular order. The particles themselves, the counts and the
+   slots of the fresh range are the same either way. Only SoA storage with
+   an int region column on levels 2 and 3 has the
+   unordered path; any other storage keeps the order. The setting is local
+   to a rank and can change between transbounds. */
+int oh_context_set_stable_compaction(oh_context *context, int stable);
+
 /* Query the contiguous 0-based [start, start + count) slot range holding
    newly arrived (MPI) + injected particles for subdomain ps in {0, 1} and
    species in [0, nspec) after the last Level 2/3 transbound. Returns

@@ -36,3 +36,6 @@
 .venv/
 .codex-tmp/
 build/
+
+# Local VS Code settings (managed per user)
+.vscode/

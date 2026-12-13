@@ -63,12 +63,8 @@ Changes keep these contracts:
 - When handling GitHub issues or issue comments, use the repository-local
   skill at `.agents/skills/ohhelp-issue-response/SKILL.md`.
 - Treat the old PDF manuals as historical references, not binding v2 specs.
-- Prefer small, compilable migration steps over large rewrites that leave the
-  library half-converted.
 - When changing balancing behavior, document whether a path is count-based,
   weight-based, or a temporary compatibility shim.
-- If a change touches MPI communication or particle layout, verify at least
-  compile-level coverage and add a focused sample or test when practical.
 - `tests/test_particle_contract_audit.sh` is the guardrail for hidden
   particle-layout contracts. It greps sources, docs, samples and this file for
   required and forbidden text, so a reworded doc sentence can fail it. If a

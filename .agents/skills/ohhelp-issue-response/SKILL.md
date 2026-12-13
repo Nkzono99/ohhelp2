@@ -39,15 +39,14 @@ support.
 
 ## Fixes to avoid
 
-- preserving v1 behavior by adding hidden mutable globals,
-- encoding user particle layout through `S_particle` / `oh_particle`,
-- making particle count the durable balancing metric,
+- anything that works against the direction in `AGENTS.md` (hidden mutable
+  globals to keep v1 behavior, particle layout owned by `S_particle` /
+  `oh_particle`, particle count as the balancing metric),
 - placing Fortran compatibility rules inside unrelated C-side state or context
   globals when an adapter, wrapper, or explicit option can express them
   locally,
 - patching examples or tests while leaving the core contract ambiguous,
-- optimizing by weakening the adapter contract or public ABI,
-- making multiple independent OhHelp instances harder to support.
+- optimizing by weakening the adapter contract or public ABI.
 
 A compatibility shim is acceptable when it is explicit, named as temporary in
 docs or comments with the place of its long-term replacement, covered by

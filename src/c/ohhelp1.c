@@ -15,6 +15,12 @@
 #include "oh_particle_ownership.h"
 
 /* Prototypes for private functions. */
+static struct S_step_exchange *step_exchange_state(struct oh_state *state);
+static void  step_exchange_add_peers(struct S_step_exchange *x,
+                                     const int *regions, int n, int *npeers);
+static void  exchange_histograms_state(struct oh_state *state,
+                                       struct S_step_exchange *x, int sec,
+                                       int anywhere);
 static void  count_stay_state(struct oh_state *state);
 static int   keep_weighted_families(struct oh_state *state, int level);
 static int   compare_double(const void* x, const void* y);
@@ -267,6 +273,7 @@ init1(int **sdid, int nspec, int maxfrac, int **nphgram,
   statsMode = stats;
   reportIteration = repiter;
   oh1_sync_default_state();
+  oh1_reset_step_exchange_state(&OhDefaultState);
   OhDefaultState.particle_accounting_bound = 1;
   OhDefaultState.n_of_particles_local_ownership = nphgram_ownership;
   OhDefaultState.total_particles_next_ownership = totalp_ownership;
@@ -461,6 +468,7 @@ transbound1_state(struct oh_state *state, int currmode, int stats, int level) {
   int *totalp=state->total_particles, *totalp_next=state->total_particles_next;
   int i, j, k, s, p, tp, tpn, *nbor;
   dint nofp;
+  struct S_step_exchange *step_exchange;
 
   Verbose(1,vprint("oh_transbound"));
   if (!state->particle_accounting_bound)
@@ -513,16 +521,31 @@ transbound1_state(struct oh_state *state, int currmode, int stats, int level) {
   }
   totalp_global[nn] = (tp==tpn && Mode_Is_Norm(state->curr_mode)) ? 0 : 1;
 
-  MPI_Alltoall(nofplocal, 1, state->histogram_type, nofprimaries, 1,
-               state->histogram_type, state->comm);
+  step_exchange = step_exchange_state(state);
+  if (step_exchange->mode==OH_STEP_LEGACY) {
+    MPI_Alltoall(nofplocal, 1, state->histogram_type, nofprimaries, 1,
+                 state->histogram_type, state->comm);
 #ifndef INTEL_MPI_BUG_FIXED
-  for (p=0,k=state->my_rank; p<2; p++)  for (s=0; s<ns; s++,k+=nn)
-    nofprimaries[k] = nofplocal[k];
+    for (p=0,k=state->my_rank; p<2; p++)  for (s=0; s<ns; s++,k+=nn)
+      nofprimaries[k] = nofplocal[k];
 #endif
-  MPI_Allreduce(MPI_IN_PLACE, totalp_global, nn+1, MPI_LONG_LONG_INT, MPI_SUM,
-                state->comm);
-  MPI_Allreduce(MPI_IN_PLACE, total_load_global, nn, MPI_DOUBLE, MPI_SUM,
-                state->comm);
+    MPI_Allreduce(MPI_IN_PLACE, totalp_global, nn+1, MPI_LONG_LONG_INT,
+                  MPI_SUM, state->comm);
+    MPI_Allreduce(MPI_IN_PLACE, total_load_global, nn, MPI_DOUBLE, MPI_SUM,
+                  state->comm);
+    step_exchange->stay_valid = 0;
+    step_exchange->steps[2]++;
+  } else {
+    /* The population of a region is the sum of what the processes hold for
+       it, which the process of the region has after the exchange. Its load
+       follows from the population and the replicated weight, so that every
+       process gets the same value whatever order MPI sums in. */
+    exchange_histograms_state(state, step_exchange, currmode,
+                              (int)totalp_global[nn]);
+    for (i=0; i<nn; i++)
+      total_load_global[i] = oh_region_load(totalp_global[i],
+                                            region_weights[i]);
+  }
   if (totalp_global[nn])  currmode = Mode_Set_Any(currmode);
 
   for (i=0,nofp=0,state->total_load=0.0; i<nn; i++) {
@@ -564,6 +587,191 @@ transbound1_state(struct oh_state *state, int currmode, int stats, int level) {
     oh1_sync_default_state();
   }
   return(state->curr_mode);
+}
+/* Tag of the histogram messages. The particle transfers use the tags below
+   2*nOfSpecies and Level 4 those below 3*OH_NEIGHBORS; MPI guarantees tags up
+   to 32767. */
+#define OH_HISTOGRAM_TAG 32000
+
+void
+oh1_reset_step_exchange_state(struct oh_state *state) {
+  if (state && state->step_exchange)  state->step_exchange->nn = 0;
+}
+void
+oh1_free_step_exchange_state(struct oh_state *state) {
+  struct S_step_exchange *x;
+
+  if (!state || !(x=state->step_exchange))  return;
+  free(x->neighbors);  free(x->inverse);  free(x->mark);  free(x->peers);
+  free(x->requests);  free(x->gathered);  free(x->stay);
+  free(x);
+  state->step_exchange = NULL;
+}
+/* Tables of the histogram exchange, built by the first transbound after the
+   neighbors are set (a collective call, as the transbound is). Every process
+   gets the neighbors of every region, so that a sender and its receivers
+   derive who talks to whom from the same replicated data. */
+static struct S_step_exchange *
+step_exchange_state(struct oh_state *state) {
+  struct S_step_exchange *x=state->step_exchange;
+  int nn=state->n_of_nodes, me=state->my_rank;
+  int i, j, mode=OH_STEP_SPARSE;
+  const char *env;
+
+  if (x && x->nn==nn)  return(x);
+  if (!x) {
+    x = (struct S_step_exchange*)mem_alloc(sizeof(struct S_step_exchange), 1,
+                                           "StepExchange");
+    memset(x, 0, sizeof(struct S_step_exchange));
+    state->step_exchange = x;
+  }
+  free(x->neighbors);  free(x->inverse);  free(x->mark);  free(x->peers);
+  free(x->requests);  free(x->gathered);  free(x->stay);
+  x->neighbors = (int(*)[OH_NEIGHBORS])mem_alloc(sizeof(*x->neighbors), nn,
+                                                 "StepExchange.neighbors");
+  x->inverse = (int*)mem_alloc(sizeof(int), nn, "StepExchange.inverse");
+  x->mark = (int*)mem_alloc(sizeof(int), nn, "StepExchange.mark");
+  x->peers = (int*)mem_alloc(sizeof(int), nn, "StepExchange.peers");
+  x->requests = (MPI_Request*)mem_alloc(sizeof(MPI_Request), 2*nn,
+                                        "StepExchange.requests");
+  x->gathered = (dint*)mem_alloc(sizeof(dint), OH_STEP_GATHERED*nn,
+                                 "StepExchange.gathered");
+  x->stay = (int*)mem_alloc(sizeof(int), 2*nn, "StepExchange.stay");
+  x->stay_valid = 0;
+  x->epoch = 0;
+  for (i=0; i<nn; i++)  x->mark[i] = 0;
+
+  /* OH_STEP_COLLECTIVES=legacy selects the sequence up to v2.6.0, to compare
+     timings and results. All processes take the same one. */
+  if ((env=getenv("OH_STEP_COLLECTIVES")) && strcmp(env, "legacy")==0)
+    mode = OH_STEP_LEGACY;
+  MPI_Allreduce(&mode, &x->mode, 1, MPI_INT, MPI_MIN, state->comm);
+
+  MPI_Allgather(state->neighbors[0], OH_NEIGHBORS, MPI_INT,
+                x->neighbors, OH_NEIGHBORS, MPI_INT, state->comm);
+  for (i=0,x->n_inverse=0; i<nn; i++) {
+    for (j=0; j<OH_NEIGHBORS; j++) {
+      if (x->neighbors[i][j]==me) {
+        x->inverse[x->n_inverse++] = i;  break;
+      }
+    }
+  }
+  x->nn = nn;
+  return(x);
+}
+/* Append the regions that are not marked in this epoch to peers[]. */
+static void
+step_exchange_add_peers(struct S_step_exchange *x, const int *regions, int n,
+                        int *npeers) {
+  int i, np=*npeers;
+
+  for (i=0; i<n; i++) {
+    int r=regions[i];
+    if (r>=0 && x->mark[r]!=x->epoch) {
+      x->mark[r] = x->epoch;  x->peers[np++] = r;
+    }
+  }
+  *npeers = np;
+}
+/* Give every process the number of particles each other process holds for
+   its region (NOfPrimaries[ps][s][sender] = NOfPLocal[ps][s][me] of the
+   sender), and all processes the population of every region, the staying
+   particles of every process and whether any particle left the neighborhood
+   it was in.
+
+   A process sends its counts for a region only to the processes it can hold
+   particles for without the "anywhere" mode: the neighbors of its region and,
+   as a helper, those of the region it helps. The process of region m thus
+   hears from the regions m is adjacent to and from their helpers. Both sides
+   read this from the replicated neighbor table and family tree, so the
+   messages match whatever the counts are. A count that such a message does
+   not carry (a particle that jumped over regions, or anything unexpected in
+   the histogram) is found by its holder, and then all processes fall back to
+   the complete MPI_Alltoall. The result is the one of the complete exchange
+   in both cases.
+
+   One MPI_Allgather replaces the two reductions and the two gathers of the
+   stay counts: each process contributes the population of its own region,
+   which it knows once it has the counts. */
+static void
+exchange_histograms_state(struct oh_state *state, struct S_step_exchange *x,
+                          int sec, int anywhere) {
+  int nn=state->n_of_nodes, ns=state->n_of_species, me=state->my_rank;
+  int nnns=nn*ns, nnns2=2*nnns;
+  int *nofplocal=state->n_of_particles_local;
+  int *nofprimaries=state->n_of_primaries;
+  dint *totalp_global=state->total_particles_global;
+  int parent = sec ? state->nodes[me].parentid : -1;
+  int helped=state->region_id[1];
+  int i, j, k, s, nsend=0, nrecv=0, nreq=0, incomplete=0, full=0;
+  int *np;
+  dint mine[OH_STEP_GATHERED], *g;
+  struct S_node *ch;
+
+  if (x->epoch>=INT_MAX-2) {
+    for (i=0; i<nn; i++)  x->mark[i] = 0;
+    x->epoch = 0;
+  }
+  /* Whom the counts go to, and whether that covers every count. */
+  x->epoch++;  x->mark[me] = x->epoch;
+  step_exchange_add_peers(x, x->neighbors[me], OH_NEIGHBORS, &nsend);
+  if (parent>=0)
+    step_exchange_add_peers(x, x->neighbors[parent], OH_NEIGHBORS, &nsend);
+  for (k=0; k<nnns2 && !incomplete; k+=nn)
+    for (j=0; j<nn; j++)
+      if (nofplocal[k+j] && x->mark[j]!=x->epoch) {
+        incomplete = 1;  break;
+      }
+  for (i=0; i<nsend; i++)
+    MPI_Isend(nofplocal+x->peers[i], 1, state->histogram_type, x->peers[i],
+              OH_HISTOGRAM_TAG, state->comm, x->requests+(nreq++));
+
+  /* Whom they come from. peers[] is reused; the sends are already posted. */
+  x->epoch++;  x->mark[me] = x->epoch;
+  for (i=0; i<x->n_inverse; i++) {
+    int q=x->inverse[i];
+    step_exchange_add_peers(x, &q, 1, &nrecv);
+    if (sec)
+      for (ch=state->nodes[q].child; ch; ch=ch->sibling)
+        step_exchange_add_peers(x, &ch->id, 1, &nrecv);
+  }
+  for (k=0; k<nnns2; k++)  nofprimaries[k] = 0;
+  for (k=me; k<nnns2; k+=nn)  nofprimaries[k] = nofplocal[k];
+  for (i=0; i<nrecv; i++)
+    MPI_Irecv(nofprimaries+x->peers[i], 1, state->histogram_type, x->peers[i],
+              OH_HISTOGRAM_TAG, state->comm, x->requests+(nreq++));
+  MPI_Waitall(nreq, x->requests, MPI_STATUSES_IGNORE);
+
+  mine[0] = anywhere;  mine[1] = incomplete;
+  mine[3] = mine[4] = 0;
+  for (s=0,np=nofplocal; s<ns; s++,np+=nn)  mine[3] += np[me];
+                                                /* NOfPLocal[0][s][me] */
+  if (helped>=0)
+    for (s=0,np=nofplocal+nnns; s<ns; s++,np+=nn)  mine[4] += np[helped];
+                                                /* NOfPLocal[1][s][helped] */
+  for (;;) {
+    mine[2] = 0;
+    for (k=0; k<(sec+1)*nnns; k++)  mine[2] += nofprimaries[k];
+    MPI_Allgather(mine, OH_STEP_GATHERED, MPI_LONG_LONG_INT, x->gathered,
+                  OH_STEP_GATHERED, MPI_LONG_LONG_INT, state->comm);
+    if (full)  break;
+    for (i=0,g=x->gathered; i<nn; i++,g+=OH_STEP_GATHERED)
+      if (g[1])  full = 1;
+    if (!full)  break;
+    MPI_Alltoall(nofplocal, 1, state->histogram_type, nofprimaries, 1,
+                 state->histogram_type, state->comm);
+#ifndef INTEL_MPI_BUG_FIXED
+    for (k=me; k<nnns2; k+=nn)  nofprimaries[k] = nofplocal[k];
+#endif
+  }
+  totalp_global[nn] = 0;
+  for (i=0,g=x->gathered; i<nn; i++,g+=OH_STEP_GATHERED) {
+    totalp_global[nn] += g[0];
+    totalp_global[i] = g[2];
+    x->stay[i] = (int)g[3];  x->stay[nn+i] = (int)g[4];
+  }
+  x->stay_valid = 1;
+  x->steps[full]++;
 }
 int
 try_primary1_state(struct oh_state *state, int currmode, int level, int stats) {
@@ -824,7 +1032,21 @@ count_stay_state(struct oh_state *state) {
   dint *nofp_to_stay=state->n_of_particles_to_stay;
   struct S_node *node, *nodes=state->nodes;
   int i, s, sec;
+  struct S_step_exchange *x=state->step_exchange;
 
+  if (x && x->stay_valid) {             /* gathered by the transbound */
+    for (i=0,node=nodes; i<nn; i++,node++) {
+      node->stay.prime = nofp_to_stay[i] = x->stay[i];
+      node->get.prime = 0;
+    }
+    for (i=0,node=nodes; i<nn; i++,node++) {
+      sec = node->parentid;
+      if (sec>=0)  nofp_to_stay[sec] += (node->stay.sec = x->stay[nn+i]);
+      else         node->stay.sec = 0;
+      node->get.sec = 0;
+    }
+    return;
+  }
   stay[me] = 0;
   for (s=0,np=nofplocal; s<ns; s++,np+=nn)  stay[me] += np[me];
                                                 /* NOfPLocal[0][s][me] */

@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+### Changed
+
+- Weighted secondary mode (non-uniform region weights) keeps its families while
+  particles cross region boundaries. The particles that are outside the family
+  of their region go to the owner and the helpers of the region, the least
+  loaded first; a weighted rebalance happens only when a process would exceed
+  the load limit set by `maxfrac` or its particle buffer. Before, one particle
+  outside its family was enough to rebuild all families, which a simulation did
+  in every step. The global check of that condition (one `MPI_Allreduce` per
+  transbound) is gone. The count-equivalent path is unchanged. All processes
+  have to set the same weights, as a weighted rebalance already required.
+- An injected particle whose destination is adjacent to the region the process
+  helps, and not to its own region, is counted as a secondary particle
+  (Level 2/3, AoS and SoA). It was counted as a primary particle that jumped
+  over regions, so one such particle switched the whole transbound to the
+  "anywhere" mode with its global `MPI_Alltoallv` exchanges. The counts of the
+  other injected particles and the delivered particles are unchanged.
+
+### Added
+
+- `oh_load_fill_level()` in `oh_load_balance.h`: the common load that members
+  reach when a load is spread over the least loaded of them.
+
+### Verification
+
+- `test_oh_stable_secondary ... weighted` drives weighted transbounds with
+  weights that change every 100 steps and checks the region counts, the load
+  limit and the matching of send and receive counts in every step. The families
+  are kept in 380 to 390 of 400 steps; with the previous schedule in none.
+- `test_transfer_weighted_families` checks the schedule on 16000 random trees
+  of 2 to 256 processes: conservation, the limits, and the leveling.
+- `test_oh_inject_beside_helped` injects particles beside helped regions, also
+  with removal, remapping and `set_total_particles()`, and checks the access
+  mode and the delivery. It fails with the previous accounting.
+
 ## v2.5.0 - 2026-12-09
 
 ### Added

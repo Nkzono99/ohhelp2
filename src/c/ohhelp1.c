@@ -16,6 +16,8 @@
 
 /* Prototypes for private functions. */
 static void  count_stay_state(struct oh_state *state);
+static int   keep_weighted_families(struct oh_state *state, int level);
+static int   compare_double(const void* x, const void* y);
 static dint  assign_particles_state(struct oh_state *state, dint npr, dint npt,
                                     struct S_node *ch, int incgp, int *nget);
 static int   compare_int(const void* x, const void* y);
@@ -631,21 +633,7 @@ try_stable1_state(struct oh_state *state, int currmode, int level, int stats) {
   count_stay_state(state);
 
   if (state->weighted_load_balancing) {
-    int stable = TRUE, global_stable;
-
-    /* The traversals below level particle counts, which is not what weighted
-       loads need. Reuse the weighted secondary tree only when no region has
-       particles outside its current primary/secondary family; otherwise the
-       weighted rebalance assigns them. */
-    for (i=0; i<nn; i++) {
-      if (totalp_global[i] != nofp_to_stay[i]) {
-        stable = FALSE;
-        break;
-      }
-    }
-    MPI_Allreduce(&stable, &global_stable, 1, MPI_INT, MPI_MIN,
-                  state->comm);
-    if (!global_stable) return(FALSE);
+    if (!keep_weighted_families(state, level)) return(FALSE);
 
     Verbose(2,vprint("try_stable=TRUE"));
     if (Special_Pexc_Sched(level)) return(TRUE);
@@ -749,6 +737,84 @@ try_stable1_state(struct oh_state *state, int currmode, int level, int stats) {
   make_comm_count_state(state, currmode, level, 0,
                         nodes[state->my_rank].parentid, stats);
   return(TRUE);
+}
+/* Weighted counterpart of the count-based traversals in try_stable1_state().
+   Keep the secondary tree and hand out the particles of each region that are
+   outside its family to the owner and the helpers of the region, the least
+   loaded first. Every process computes the same answer from the replicated
+   counts and weights. Return FALSE, which leads to a weighted rebalance, if a
+   process would exceed the load limit or its particle buffer. */
+static int
+keep_weighted_families(struct oh_state *state, int level) {
+  int nn=state->n_of_nodes;
+  double *weights=state->region_weights;
+  struct S_node *nodes=state->nodes, *node, *ch;
+  double *load, *sorted;
+  dint *held;
+  int i, n, keep=TRUE;
+
+  load = (double*)mem_alloc(sizeof(double), 2*nn, "WeightedLoad");
+  sorted = load + nn;
+  held = (dint*)mem_alloc(sizeof(dint), nn, "WeightedHeld");
+  for (i=0; i<nn; i++) {
+    int parent=nodes[i].parentid;
+    held[i] = (dint)nodes[i].stay.prime + nodes[i].stay.sec;
+    load[i] = oh_region_load(nodes[i].stay.prime, weights[i]);
+    if (parent>=0)
+      load[i] += oh_region_load(nodes[i].stay.sec, weights[parent]);
+  }
+
+  /* Bottom up, so that the load a helper takes in its own region is known
+     when the region it helps is handled. */
+  for (i=0; i<nn; i++) {
+    double weight, fill;
+    dint left;
+    node = state->node_queue[i];
+    weight = weights[node->id];
+    left = state->total_particles_global[node->id] -
+           state->n_of_particles_to_stay[node->id];
+    if (left==0) continue;
+    sorted[0] = load[node->id];
+    for (n=1,ch=node->child; ch; ch=ch->sibling)  sorted[n++] = load[ch->id];
+    qsort(sorted, n, sizeof(double), compare_double);
+    fill = oh_load_fill_level(sorted, n, oh_region_load(left, weight));
+
+    for (ch=node; ch; ch=(ch==node ? node->child : ch->sibling)) {
+      double room=(fill-load[ch->id])/weight;
+      dint get=(room>=(double)left ? left : (room>0.0 ? (dint)room : 0));
+      if (ch==node)  ch->get.prime = get;
+      else           ch->get.sec = get;
+      load[ch->id] += oh_region_load(get, weight);
+      held[ch->id] += get;  left -= get;
+    }
+    /* The counts above are rounded down. Those below the common level take one
+       more each; what is left by the rounding of the level goes to the
+       owner. */
+    for (ch=node; ch && left>0; ch=(ch==node ? node->child : ch->sibling)) {
+      if (load[ch->id]>=fill)  continue;
+      if (ch==node)  ch->get.prime++;
+      else           ch->get.sec++;
+      load[ch->id] += weight;  held[ch->id]++;  left--;
+    }
+    node->get.prime += left;
+    load[node->id] += oh_region_load(left, weight);  held[node->id] += left;
+  }
+
+  /* A Level 1 context has no particle buffer. */
+  for (i=0; i<nn && keep; i++)
+    if (load[i]>state->n_of_local_load_max ||
+        (level!=1 && held[i]>state->n_of_local_particles_limit))
+      keep = FALSE;
+  free(held);  free(load);
+  return(keep);
+}
+static int
+compare_double(const void* x, const void* y) {
+  double xx=*((const double*)x), yy=*((const double*)y);
+
+  if (xx<yy)  return(-1);
+  if (xx>yy)  return(1);
+  return(0);
 }
 static void
 count_stay_state(struct oh_state *state) {

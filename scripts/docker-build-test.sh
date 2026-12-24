@@ -398,6 +398,16 @@ $MPICC -Iinclude tests/test_oh_stable_secondary.c \
 run_mpi -n 4 build/docker/test_oh_stable_secondary
 run_mpi -n 5 build/docker/test_oh_stable_secondary
 run_mpi -n 8 build/docker/test_oh_stable_secondary 2 2 2 200
+run_mpi -n 4 build/docker/test_oh_stable_secondary 4 1 1 400 weighted
+run_mpi -n 5 build/docker/test_oh_stable_secondary 5 1 1 400 weighted
+run_mpi -n 8 build/docker/test_oh_stable_secondary 2 2 2 400 weighted
+$MPICC -Iinclude -Isrc/c tests/test_oh_inject_beside_helped.c \
+  $C_CORE_OBJS \
+  -o build/docker/test_oh_inject_beside_helped
+for storage in aos soa; do
+  run_mpi -n 6 build/docker/test_oh_inject_beside_helped "$storage"
+  run_mpi -n 8 build/docker/test_oh_inject_beside_helped "$storage"
+done
 $MPICC -Iinclude -Isrc/c tests/test_oh_context_default_region_ids.c \
   $C_CORE_OBJS \
   -o build/docker/test_oh_context_default_region_ids
@@ -1154,7 +1164,8 @@ TRANSFER_TEST_OBJS="build/docker/oh_load_balance.o \
 build/docker/oh_particle_adapter.o build/docker/oh_context.o \
 build/docker/oh_particle_storage.o \
 build/docker/ohhelp2.o build/docker/ohhelp3.o"
-for transfer_test in test_transfer_heap test_transfer_rebalance; do
+for transfer_test in test_transfer_heap test_transfer_rebalance \
+  test_transfer_weighted_families; do
   $MPICC -Iinclude "tests/$transfer_test.c" $TRANSFER_TEST_OBJS -lm \
     -o "build/docker/$transfer_test"
   run_mpi -n 1 "build/docker/$transfer_test"

@@ -44,6 +44,17 @@ main(void) {
   assert(oh_weighted_transfer_count(50.0, 40.0, 2.0, 3) == 3);
   assert(oh_weighted_transfer_count(50.0, 40.0, 0.0, 100) == 0);
 
+  {
+    double loads[3] = {2.0, 4.0, 10.0};
+
+    assert(oh_load_fill_level(loads, 3, 0.0) == 2.0);
+    assert(oh_load_fill_level(loads, 3, 1.0) == 3.0);   /* first member */
+    assert(oh_load_fill_level(loads, 3, 4.0) == 5.0);   /* first two */
+    assert(oh_load_fill_level(loads, 3, 14.0) == 10.0); /* up to the third */
+    assert(oh_load_fill_level(loads, 3, 20.0) == 12.0); /* all of them */
+    assert(oh_load_fill_level(loads, 1, 5.0) == 7.0);
+  }
+
   assert(oh_region_weight_is_valid(1.0));
   assert(oh_region_weight_is_valid(DBL_MAX));
   assert(!oh_region_weight_is_valid(0.0));

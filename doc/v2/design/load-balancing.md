@@ -61,20 +61,27 @@ metric to particle-count balancing. The current migration code keeps this case
 on the count-equivalent compatibility path; non-uniform positive weights select
 the weighted-load rebalance path.
 
-Weighted mode reuses the current secondary schedule when every region's
-particles are still inside the existing primary/secondary family. That stable
-check avoids rebuilding a weighted rebalance schedule on repeated `transbound`
-calls with unchanged particle ownership. If weighted particles have crossed out
-of the existing family, the migration path still falls back to weighted
-rebalance instead of applying the count-based stable shortcut.
+Weighted mode reuses the current secondary schedule as long as the loads fit.
+Particles that are outside the family of the region they are in (those that
+crossed a region boundary, and injected ones) are handed to the owner and the
+helpers of that region, the least loaded first, until all of them reach a
+common load. No other particle moves, and the family communicators stay as they
+are. A weighted rebalance happens only when a process would exceed the load
+limit (`average load * (100 + maxfrac) / 100`) or its particle buffer.
 
-The count-equivalent path has no such restriction. As in the original OhHelp,
-its stable schedule keeps the families and distributes the particles that are
-outside the family of their region (those that crossed a region boundary, and
-those a process has to give up to stay under its limit) among the family
-members; a rebalance happens only when that fails. A simulation moves
-particles across region boundaries in every step, so this is the path that
-keeps secondary mode from rebuilding its families every step.
+The count-equivalent path does the same with particle counts, as the original
+OhHelp does. It can also take particles away from a process to stay under the
+limit; the weighted path leaves that to the rebalance. A simulation moves
+particles across region boundaries in every step, so these stable schedules are
+what keeps secondary mode from rebuilding its families every step.
+
+The loads drift between two rebalances, and new weights change them at once, so
+the imbalance to expect in weighted mode is anything up to `maxfrac`. A smaller
+`maxfrac` buys a better balance with more rebalances.
+
+Every process derives the schedule by itself from the replicated counts and
+weights. All processes therefore have to set the same weights, between the same
+two `transbound` calls.
 
 ## Integer Donor Assignments and Heap Ordering
 

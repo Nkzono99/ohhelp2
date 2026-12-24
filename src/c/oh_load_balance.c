@@ -66,6 +66,20 @@ oh_weighted_transfer_count(double target_load, double receiver_load,
   return oh_particles_for_load(deficit, donor_region_weight, donor_particles);
 }
 
+double
+oh_load_fill_level(const double *sorted_loads, int member_count,
+                   double added_load) {
+  double sum = added_load, level = 0.0;
+  int i;
+
+  for (i=0; i<member_count; i++) {
+    sum += sorted_loads[i];
+    level = sum / (double)(i+1);
+    if (i+1<member_count && level<=sorted_loads[i+1]) break;
+  }
+  return level;
+}
+
 int
 oh_region_weight_is_valid(double region_weight) {
   return region_weight > 0.0 && region_weight <= DBL_MAX;

@@ -193,6 +193,14 @@ the internal primary/secondary/species counter array that tracks those copies.
 Level 2 centralizes those updates in `state_update_injected_particle_count()`
 so inject, remap, and remove paths use the same accounting rule.
 
+`state_injected_side()` decides whether an injected copy counts as a primary or
+a secondary particle. It is secondary when its destination is the region the
+process helps, or a region adjacent to that one but not to the process's own
+region. A helper that emits particles beside the region it helps therefore stays
+in the normal access mode. Counted as primary, such a particle would look like
+one that jumped over regions, and a single one would make all processes exchange
+the particles of the step with `MPI_Alltoallv`.
+
 For Level 3/context adapters, pending injected particles are accounted with the
 same subdomain mapper used later by `move_injected_to_sendbuf()`. When the
 adapter uses the integer-region helper, that mapper reads the region field; a

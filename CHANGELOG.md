@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.6.0 - 2026-12-24
+
 ### Changed
 
 - Weighted secondary mode (non-uniform region weights) keeps its families while

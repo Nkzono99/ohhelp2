@@ -8,9 +8,10 @@
   particle histograms. A process sends its counts only to the processes that
   can hold a count for it (the neighbors of its region and of the region it
   helps; at most 26 messages in primary mode and 53 in secondary mode, whatever
-  the number of processes), and one `MPI_Allgather` of five integers per
-  process replaces the two `MPI_Allreduce` (population and load of the regions)
-  and, in secondary mode, the two `MPI_Allgather` of the staying particles.
+  the number of processes), and one `MPI_Allreduce` over per-process slots
+  (population of the own region, staying particles, two flags) replaces the two
+  `MPI_Allreduce` (population and load of the regions) and, in secondary mode,
+  the two `MPI_Allgather` of the staying particles.
   World-wide collectives per transbound: 3 to 1 in primary mode, 5 to 1 in
   secondary mode. A step with a particle that jumped over regions repeats the
   exchange with the complete `MPI_Alltoall`. The tables, the schedules and the

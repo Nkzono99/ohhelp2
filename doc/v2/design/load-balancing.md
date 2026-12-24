@@ -101,16 +101,21 @@ sides read this from data that all processes hold (the neighbors of every
 region, gathered once, and the family tree), so the messages match whatever
 the counts are.
 
-One `MPI_Allgather` of five integers per process follows: the "anywhere" flag,
-whether the process holds a count that its messages did not carry, the
-population of its own region (the sum of the counts it received), and its
-staying primary and secondary particles. A particle that jumped over regions
-shows up as a count that was not carried. All processes then repeat the
-exchange with the complete `MPI_Alltoall`, and gather again. The tables are the
-same as those of the complete exchange in both cases.
+One `MPI_Allreduce` follows. Every process fills its own slots of an array of
+zeros and all processes sum the arrays: the population of its region (the sum
+of the counts it received) and, in secondary mode, its staying primary and
+secondary particles packed into one 64-bit integer. Two more slots count the
+processes that saw a particle outside its neighborhood (the "anywhere" flag)
+and those that hold a count their messages did not carry. The sums are exact,
+so all processes get the values a gather would give them; the reduction is
+used because a gather of the same size is several times slower on a few
+hundred processes. A particle that jumped over regions shows up as a count
+that was not carried. All processes then repeat the exchange with the complete
+`MPI_Alltoall`, and reduce again. The tables are the same as those of the
+complete exchange in both cases.
 
 The load of a region is its population times its weight, computed by every
-process from the gathered population. It does not depend on the order in which
+process from the summed population. It does not depend on the order in which
 MPI sums, and with weights of `1.0` it equals the population exactly. With
 non-uniform weights it can differ in the last bits from the sum of the
 per-process products that v2.6.0 reduced.

@@ -57,7 +57,6 @@ EXTERN struct S_node *Nodes, *NodesNext, **NodeQueue;
    comparison. See doc/v2/design/load-balancing.md. */
 #define OH_STEP_LEGACY 0
 #define OH_STEP_SPARSE 1
-#define OH_STEP_GATHERED 5
 struct S_step_exchange {
   int nn;                               /* 0 until the tables are built */
   int mode;                             /* OH_STEP_*, same on all processes */
@@ -67,7 +66,7 @@ struct S_step_exchange {
   int *mark, epoch;                     /* [nn] set membership by epoch */
   int *peers;                           /* [nn] */
   MPI_Request *requests;                /* [2*nn] */
-  dint *gathered;                       /* [nn][OH_STEP_GATHERED] */
+  dint *mine, *summed;                  /* [2+2*nn] contribution, sum over all */
   int *stay;                            /* [2][nn] primary, secondary */
   int stay_valid;                       /* stay[] is of this transbound */
   dint steps[3];                        /* sparse, sparse then full, legacy */

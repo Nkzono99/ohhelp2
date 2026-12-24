@@ -5,7 +5,7 @@
    step. One runs the sequence up to v2.6.0 (MPI_Alltoall, two MPI_Allreduce,
    and in secondary mode two MPI_Allgather; OH_STEP_COLLECTIVES=legacy), the
    other sends a histogram only to the processes that can hold a count for it
-   and gathers the rest in one MPI_Allgather. After every transbound they must
+   and sums the rest in one MPI_Allreduce. After every transbound they must
    agree in the mode, the helped region, the table of counts received from the
    other processes, the population and the load of every region, the family
    tree, and

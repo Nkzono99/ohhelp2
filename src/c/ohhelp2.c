@@ -21,6 +21,7 @@
 static int state_local_subdomain(struct oh_state *state, int index, int ps);
 static int state_local_species(struct oh_state *state, int index);
 static int state_local_injected_destination(struct oh_state *state, int index);
+static int state_injected_side(struct oh_state *state, int region);
 static void state_pack_send(struct oh_state *state, int dst, int src);
 static void state_move_local(struct oh_state *state, int dst, int src);
 static void state_receive_from_send(struct oh_state *state, void *dst,
@@ -1594,13 +1595,10 @@ state_update_injected_particle_count(struct oh_state *state, void *part,
   s = state_particle_species(state, part);
   n = state_map_injected_particle_to_subdomain(state, part);
   if (n<0)  return;
-  if (n==state->region_id[1]) {
-    state->n_of_particles_local[(ns+s)*nn+n] += delta;
-    state->injected_particles[ns+s] += delta;
-  } else {
-    state->n_of_particles_local[nn*s+n] += delta;
-    if (n==state->my_rank)  state->injected_particles[s] += delta;
-  }
+  if (state_injected_side(state, n))  s += ns;
+  state->n_of_particles_local[nn*s+n] += delta;
+  if (n==state->my_rank || n==state->region_id[1])
+    state->injected_particles[s] += delta;
 }
 static OH_nid_t
 state_particle_region(struct oh_state *state, const void *part,
@@ -1851,9 +1849,8 @@ finalize_injected_particles_state(struct oh_state *state) {
       ps = i<old_primary ? 0 : 1;
       dst = state_local_subdomain(state, part, ps);
     } else {
-      ps = (state_local_injected_destination(state, part) == state->region_id[1] &&
-            state->region_id[1] >= 0 ? 1 : 0);
       dst = state_local_injected_destination(state, part);
+      ps = state_injected_side(state, dst);
     }
     if (dst<0) continue;
     s = state_local_species(state, part);
@@ -1883,9 +1880,8 @@ finalize_injected_particles_state(struct oh_state *state) {
       ps = i<old_primary ? 0 : 1;
       dst = state_local_subdomain(state, part, ps);
     } else {
-      ps = (state_local_injected_destination(state, part) == state->region_id[1] &&
-            state->region_id[1] >= 0 ? 1 : 0);
       dst = state_local_injected_destination(state, part);
+      ps = state_injected_side(state, dst);
     }
     if (dst<0) continue;
     s = state_local_species(state, part);
@@ -1974,6 +1970,27 @@ state_local_injected_destination(struct oh_state *state, int index) {
     state_particle_at(state, state->particles, index));
 }
 
+/* Whether an injected particle in `region` is counted with the particles of the
+   secondary (1) or the primary (0) region. A secondary particle may leave the
+   region it is in for an adjacent one, and so may an injected one: a process
+   that helps a region emits particles into the regions around it. Counted as
+   primary, such a particle would look like one that jumped over regions, and
+   a single one makes every process exchange the particles of this step
+   globally. A region adjacent to both stays on the primary side. */
+static int
+state_injected_side(struct oh_state *state, int region) {
+  int secondary=state->region_id[1], i;
+
+  if (region<0 || secondary<0)  return(0);
+  if (region==secondary)  return(1);
+  if (region==state->my_rank)  return(0);
+  for (i=0; i<OH_NEIGHBORS; i++)
+    if (state->neighbors[0][i]==region)  return(0);
+  for (i=0; i<OH_NEIGHBORS; i++)
+    if (state->neighbors[1][i]==region)  return(1);
+  return(0);
+}
+
 static void
 state_pack_send(struct oh_state *state, int dst, int src) {
   oh_soa_check_capacity(state, dst);
@@ -2035,7 +2052,7 @@ update_soa_injected_count(struct oh_state *state, int index, int delta) {
       return MPI_ERR_ARG;
     species = (int)(value - state->soa->species_base);
   }
-  slot = (region == state->region_id[1] ? state->n_of_species : 0) + species;
+  slot = (state_injected_side(state, region) ? state->n_of_species : 0) + species;
   state->n_of_particles_local[slot * state->n_of_nodes + region] += delta;
   if (region == state->my_rank || region == state->region_id[1])
     state->injected_particles[slot] += delta;

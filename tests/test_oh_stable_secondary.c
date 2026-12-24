@@ -12,10 +12,18 @@
      - no process holds more than the load limit,
      - what a process is told to send is what the receiver is told to receive.
 
-   usage: test_oh_stable_secondary [px py pz [steps]]   (default: n x 1 x 1) */
+   With "weighted" the regions have different costs per particle, which change
+   every 100 steps. The limit then applies to the load (particles times the
+   weight of their region) and not to the particle count. A helper of a light
+   region holds more particles than the count limit; the test checks that this
+   happens, so that count-based balancing cannot pass it.
+
+   usage: test_oh_stable_secondary [px py pz [steps [weighted]]]
+                                                      (default: n x 1 x 1) */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <mpi.h>
 
@@ -59,6 +67,12 @@ scatter(int *hist, int r, int held, unsigned *seed) {
   }
 }
 
+/* Cost of a particle in region r: 1, 2 or 3, in another order in each phase. */
+static double
+region_weight(int r, int phase) {
+  return 1.0 + (double)((r * 2 + phase) % 3);
+}
+
 int
 main(int argc, char **argv) {
   int *sdid = 0, *nphgram = 0, *totalp = 0, *rcounts = 0, *scounts = 0;
@@ -66,6 +80,8 @@ main(int argc, char **argv) {
   int pcoord[3];
   int rank, i, step, steps = 400, mode = OH_MODE_NORMAL_PRIMARY;
   int stable = 0, rebalanced = 0, primary = 0, crossed_in_secondary = 0;
+  int weighted = 0, over_count_limit = 0;
+  double *weights;
   unsigned seed;
 
   MPI_Init(&argc, &argv);
@@ -76,6 +92,7 @@ main(int argc, char **argv) {
     px = atoi(argv[1]);  py = atoi(argv[2]);  pz = atoi(argv[3]);
   }
   if (argc >= 5)  steps = atoi(argv[4]);
+  if (argc >= 6)  weighted = strcmp(argv[5], "weighted") == 0;
   if (nn < 4 || px * py * pz != nn) {
     if (rank == 0)
       printf("test_oh_stable_secondary: needs 4+ ranks and px*py*pz ranks\n");
@@ -90,6 +107,9 @@ main(int argc, char **argv) {
   expect = (int*)calloc((size_t)nn * 3, sizeof(int));
   assert(expect);
   held = expect + nn;  peer = held + nn;
+  weights = (double*)malloc((size_t)nn * sizeof(double));
+  assert(weights);
+  for (i = 0; i < nn; i++)  weights[i] = 1.0;
 
   /* nphgram[ps][0][region]: particles this process holds as primary (ps=0)
      or secondary (ps=1) that are now in `region`. */
@@ -97,6 +117,7 @@ main(int argc, char **argv) {
   for (step = 0; step < steps; step++) {
     int crossed = 0, any_crossed, was_secondary = mode != OH_MODE_NORMAL_PRIMARY;
     long long total = 0;
+    double load, total_load = 0.0, load_limit;
     int limit;
 
     if (step > 0) {
@@ -115,6 +136,13 @@ main(int argc, char **argv) {
     MPI_Allreduce(&crossed, &any_crossed, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
     for (i = 0; i < nn; i++)  total += expect[i];
     limit = (int)(total * (MAXFRAC + 100) / 100 / nn);
+
+    if (weighted && step % 100 == 0) {
+      for (i = 0; i < nn; i++)  weights[i] = region_weight(i, step / 100);
+      oh1_set_region_weights(weights);
+    }
+    for (i = 0; i < nn; i++)  total_load += expect[i] * weights[i];
+    load_limit = total_load * (MAXFRAC + 100) / 100 / nn;
 
     mode = oh1_transbound(mode, 0);
 
@@ -137,7 +165,15 @@ main(int argc, char **argv) {
         MPI_Abort(MPI_COMM_WORLD, 1);
       }
     }
-    if (totalp[0] + totalp[1] > limit) {
+    load = totalp[0] * weights[rank];
+    if (sdid[1] >= 0)  load += totalp[1] * weights[sdid[1]];
+    if (load > load_limit * (1.0 + 1.0e-12)) {
+      fprintf(stderr, "step %d mode %d: rank %d has load %g, limit %g\n",
+              step, mode, rank, load, load_limit);
+      MPI_Abort(MPI_COMM_WORLD, 1);
+    }
+    if (totalp[0] + totalp[1] > limit)  over_count_limit++;
+    if (!weighted && totalp[0] + totalp[1] > limit) {
       fprintf(stderr, "step %d mode %d: rank %d holds %d + %d particles, "
               "limit %d\n", step, mode, rank, totalp[0], totalp[1], limit);
       MPI_Abort(MPI_COMM_WORLD, 1);
@@ -164,10 +200,14 @@ main(int argc, char **argv) {
     if (mode == OH_MODE_REBALANCE_SECONDARY)  mode = OH_MODE_NORMAL_SECONDARY;
   }
 
+  MPI_Allreduce(MPI_IN_PLACE, &over_count_limit, 1, MPI_INT, MPI_SUM,
+                MPI_COMM_WORLD);
+  if (weighted)  assert(over_count_limit > 0);
   if (rank == 0)
-    printf("test_oh_stable_secondary: grid %dx%dx%d, %d steps: primary %d, "
+    printf("test_oh_stable_secondary%s: grid %dx%dx%d, %d steps: primary %d, "
            "stable secondary %d, rebalance %d; secondary steps with "
-           "particles outside their region: %d\n", px, py, pz, steps,
+           "particles outside their region: %d\n",
+           weighted ? " weighted" : "", px, py, pz, steps,
            primary, stable, rebalanced, crossed_in_secondary);
   /* The load never evens out, and particles cross in every step. */
   assert(crossed_in_secondary > steps / 2);
@@ -179,6 +219,7 @@ main(int argc, char **argv) {
     MPI_Abort(MPI_COMM_WORLD, 1);
   }
 
+  free(weights);
   free(expect);
   MPI_Barrier(MPI_COMM_WORLD);
   if (rank == 0)  printf("test_oh_stable_secondary: ok (n=%d)\n", nn);

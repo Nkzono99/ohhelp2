@@ -17,6 +17,10 @@ double oh_load_after_transfer(double current_load, long long particle_count,
 int oh_weighted_transfer_count(double target_load, double receiver_load,
                                double donor_region_weight,
                                long long donor_particles);
+/* The common load that members with the given loads (ascending order) reach
+   when added_load is spread over the least loaded of them. */
+double oh_load_fill_level(const double *sorted_loads, int member_count,
+                          double added_load);
 int oh_region_weight_is_valid(double region_weight);
 int oh_region_weights_use_weighted_mode(const double *region_weights,
                                         int region_count);

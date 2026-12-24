@@ -70,7 +70,7 @@ oh_context_set_region_weights(ctx, weights);
 ```
 
 Region load is particle count multiplied by region weight. Passing `NULL`
-resets every region weight to `1.0`.
+resets every region weight to `1.0`. All processes have to set the same weights.
 
 ## Injection
 

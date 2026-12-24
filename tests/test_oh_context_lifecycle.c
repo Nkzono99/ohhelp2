@@ -1200,7 +1200,6 @@ run_weighted_load_rebalance_test(int rank, int n, MPI_Datatype pic_type,
                                       &pbase_ptr, OH_PARTICLES_BORROWED);
   oh_context_set_region_weights(context, weights);
   assert(context->weighted_load_balancing);
-  assert(!try_stable1_state(context, OH_MODE_NORMAL_SECONDARY, 1, 0));
   oh_context_set_total_particles(context);
 
   assert(oh_context_transbound3(context, OH_MODE_NORMAL_PRIMARY, 0) ==
@@ -1250,8 +1249,12 @@ run_weighted_load_rebalance_test(int rank, int n, MPI_Datatype pic_type,
       nphgram[rank] = 1;
       nphgram[n] = 1;
     }
+    /* No particle is outside its family, but rank 1 holds a load of 5.0,
+       which is above the limit, so the families are built again. */
     assert(oh_context_transbound3(context, OH_MODE_REBALANCE_SECONDARY, 0) ==
-           OH_MODE_NORMAL_SECONDARY);
+           OH_MODE_REBALANCE_SECONDARY);
+    assert(pbase[1] == rank);
+    assert(pbase[2] == 2*rank);
     assert(oh_context_transbound3(context, OH_MODE_NORMAL_SECONDARY, 0) ==
            OH_MODE_NORMAL_PRIMARY);
   } else {

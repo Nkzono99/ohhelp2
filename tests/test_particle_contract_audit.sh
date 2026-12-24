@@ -1804,8 +1804,10 @@ check_present 'particles\[0\]\.marker == 1000\.0 \+ (double)(1 - rank)' \
 check_present 'nodes\[rank\]\.parentid == 0' tests/test_oh_context_lifecycle.c
 check_present 'nodes\[rank\]\.get\.sec == 1' tests/test_oh_context_lifecycle.c
 check_present 'n_of_local_load_max == 3\.0' tests/test_oh_context_lifecycle.c
-check_present 'try_stable1_state(context, OH_MODE_NORMAL_SECONDARY, 1, 0)' \
-  tests/test_oh_context_lifecycle.c
+check_present 'test_oh_stable_secondary 2 2 2 400 weighted' \
+  scripts/docker-build-test.sh
+check_present 'test_transfer_weighted_families' scripts/docker-build-test.sh
+check_present 'test_oh_inject_beside_helped' scripts/docker-build-test.sh
 check_present 'OH_MODE_REBALANCE_SECONDARY' tests/test_oh_context_lifecycle.c
 check_present 'oh_context_transbound3(context, OH_MODE_REBALANCE_SECONDARY, 0)' \
   tests/test_oh_context_lifecycle.c

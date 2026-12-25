@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>context を使う順番</title>
+<rect width="880" height="500" fill="#ffffff"/>
+<text x="180" y="22" font-size="12" fill="#5c5c5c">関数</text>
+<text x="480" y="22" font-size="12" fill="#5c5c5c">渡すもの・すること</text>
+<text x="700" y="22" font-size="12" fill="#5c5c5c">順番の決まり</text>
+<rect x="14" y="43" width="126" height="322" rx="4" fill="#f3f3f3" stroke="none" stroke-width="1"/>
+<text x="77" y="209" font-size="13" text-anchor="middle" fill="#191919">準備（1 回）</text>
+<rect x="14" y="371" width="126" height="35" rx="4" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="77" y="393.5" font-size="13" text-anchor="middle" fill="#191919">毎 step</text>
+<rect x="14" y="412" width="126" height="76" rx="4" fill="#f3f3f3" stroke="none" stroke-width="1"/>
+<text x="77" y="455" font-size="13" text-anchor="middle" fill="#191919">終わり</text>
+<line x1="148" y1="81" x2="866" y2="81" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="61" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="65" x2="162" y2="98" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="65" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_create</text>
+<text x="480" y="65" font-size="12.5" fill="#191919">communicator</text>
+<text x="700" y="65" font-size="12.5" fill="#5c5c5c"></text>
+<line x1="148" y1="122" x2="866" y2="122" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="102" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="106" x2="162" y2="139" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="106" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_configure_particles</text>
+<text x="480" y="106" font-size="12.5" fill="#191919">species の数と maxfrac</text>
+<text x="700" y="106" font-size="12.5" fill="#5c5c5c">ほかの設定より先</text>
+<line x1="148" y1="163" x2="866" y2="163" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="143" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="147" x2="162" y2="180" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="147" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_set_region_weights_n</text>
+<text x="480" y="147" font-size="12.5" fill="#191919">領域の重み（使うときだけ）</text>
+<text x="700" y="147" font-size="12.5" fill="#5c5c5c">後から変えてよい</text>
+<line x1="148" y1="204" x2="866" y2="204" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="184" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="188" x2="162" y2="221" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="188" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_set_particle_adapter</text>
+<text x="480" y="188" font-size="12.5" fill="#191919">粒子の構造体の形</text>
+<text x="700" y="188" font-size="12.5" fill="#5c5c5c">粒子の buffer より先</text>
+<line x1="148" y1="245" x2="866" y2="245" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="225" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="229" x2="162" y2="262" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="229" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_configure_level3</text>
+<text x="480" y="229" font-size="12.5" fill="#191919">領域の分割、境界、場の配列</text>
+<text x="700" y="229" font-size="12.5" fill="#5c5c5c">最初の transbound より先</text>
+<line x1="148" y1="286" x2="866" y2="286" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="266" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="270" x2="162" y2="303" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="270" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_bind_region_ids</text>
+<text x="480" y="270" font-size="12.5" fill="#191919">sdid</text>
+<text x="700" y="270" font-size="12.5" fill="#5c5c5c"></text>
+<line x1="148" y1="327" x2="866" y2="327" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="307" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="311" x2="162" y2="344" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="311" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_bind_particles</text>
+<text x="480" y="311" font-size="12.5" fill="#191919">粒子の buffer と容量</text>
+<text x="700" y="311" font-size="12.5" fill="#5c5c5c"></text>
+<line x1="148" y1="368" x2="866" y2="368" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="348" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="352" x2="162" y2="385" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="352" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_bind_particle_accounting</text>
+<text x="480" y="352" font-size="12.5" fill="#191919">nphgram, totalp, pbase</text>
+<text x="700" y="352" font-size="12.5" fill="#5c5c5c"></text>
+<line x1="148" y1="409" x2="866" y2="409" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="389" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="393" x2="162" y2="426" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="393" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_transbound3</text>
+<text x="480" y="393" font-size="12.5" fill="#191919">粒子を送り、分担を決める</text>
+<text x="700" y="393" font-size="12.5" fill="#5c5c5c">前の戻り値を渡す</text>
+<line x1="148" y1="450" x2="866" y2="450" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="430" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<line x1="162" y1="434" x2="162" y2="467" stroke="#5c5c5c" stroke-width="1.3"/>
+<text x="180" y="434" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_unbind_…</text>
+<text x="480" y="434" font-size="12.5" fill="#191919">結び付けを外す</text>
+<text x="700" y="434" font-size="12.5" fill="#5c5c5c"></text>
+<line x1="148" y1="491" x2="866" y2="491" stroke="#e4e4e4" stroke-width="1"/>
+<circle cx="162" cy="471" r="4" fill="#5c5c5c" stroke="none" stroke-width="1"/>
+<text x="180" y="475" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_destroy</text>
+<text x="480" y="475" font-size="12.5" fill="#191919">context を消す</text>
+<text x="700" y="475" font-size="12.5" fill="#5c5c5c">MPI_Finalize より先</text>
+</svg>

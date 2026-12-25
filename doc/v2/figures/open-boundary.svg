@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>開いた境界の端の点</title>
+<rect width="900" height="330" fill="#ffffff"/>
+<text x="20" y="26" font-size="12.5" fill="#191919">x 方向の交換が運ぶ面を、z 方向（両端が開いた境界）に沿って見たところ。● は運ばれる点、○ は運ばれない点</text>
+<text x="20" y="60" font-size="14" font-weight="bold" fill="#191919">境界 1 の指定が全部 0</text>
+<text x="20" y="80" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">{{0,0,0}, {0,0,0}}</text>
+<rect x="56" y="112" width="68" height="170" fill="#dcebfb" stroke="none" stroke-width="1"/>
+<circle cx="90" cy="282" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="44" y="286" font-size="12" text-anchor="end" fill="#5c5c5c">0</text>
+<polygon points="186.0,282.0 179.6,279.1 179.6,284.9" fill="#5c5c5c"/>
+<polyline points="104,282 181.1,282" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="90" cy="248" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="44" y="252" font-size="12" text-anchor="end" fill="#5c5c5c">1</text>
+<polygon points="186.0,248.0 179.6,245.1 179.6,250.9" fill="#5c5c5c"/>
+<polyline points="104,248 181.1,248" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="90" cy="214" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="44" y="218" font-size="12" text-anchor="end" fill="#5c5c5c">2</text>
+<polygon points="186.0,214.0 179.6,211.1 179.6,216.9" fill="#5c5c5c"/>
+<polyline points="104,214 181.1,214" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="90" cy="180" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="44" y="184" font-size="12" text-anchor="end" fill="#5c5c5c">3</text>
+<polygon points="186.0,180.0 179.6,177.1 179.6,182.9" fill="#5c5c5c"/>
+<polyline points="104,180 181.1,180" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="90" cy="146" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="44" y="150" font-size="12" text-anchor="end" fill="#5c5c5c">4</text>
+<polygon points="186.0,146.0 179.6,143.1 179.6,148.9" fill="#5c5c5c"/>
+<polyline points="104,146 181.1,146" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="90" cy="112" r="7" fill="#ffffff" stroke="#191919" stroke-width="1.4"/>
+<text x="44" y="116" font-size="12" text-anchor="end" fill="#5c5c5c">S</text>
+<rect x="194" y="98" width="92" height="198" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="240" y="201.29" font-size="13" text-anchor="middle" fill="#191919">隣の領域</text>
+<text x="44" y="96" font-size="13" text-anchor="end" fill="#191919">z</text>
+<text x="330" y="60" font-size="14" font-weight="bold" fill="#191919">from と to を 1 にする</text>
+<text x="330" y="80" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">{{0,1,0}, {1,0,0}}</text>
+<rect x="366" y="112" width="68" height="170" fill="#dcebfb" stroke="none" stroke-width="1"/>
+<circle cx="400" cy="282" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="354" y="286" font-size="12" text-anchor="end" fill="#5c5c5c">0</text>
+<polygon points="496.0,282.0 489.6,279.1 489.6,284.9" fill="#5c5c5c"/>
+<polyline points="414,282 491.1,282" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="400" cy="248" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="354" y="252" font-size="12" text-anchor="end" fill="#5c5c5c">1</text>
+<polygon points="496.0,248.0 489.6,245.1 489.6,250.9" fill="#5c5c5c"/>
+<polyline points="414,248 491.1,248" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="400" cy="214" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="354" y="218" font-size="12" text-anchor="end" fill="#5c5c5c">2</text>
+<polygon points="496.0,214.0 489.6,211.1 489.6,216.9" fill="#5c5c5c"/>
+<polyline points="414,214 491.1,214" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="400" cy="180" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="354" y="184" font-size="12" text-anchor="end" fill="#5c5c5c">3</text>
+<polygon points="496.0,180.0 489.6,177.1 489.6,182.9" fill="#5c5c5c"/>
+<polyline points="414,180 491.1,180" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="400" cy="146" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="354" y="150" font-size="12" text-anchor="end" fill="#5c5c5c">4</text>
+<polygon points="496.0,146.0 489.6,143.1 489.6,148.9" fill="#5c5c5c"/>
+<polyline points="414,146 491.1,146" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="400" cy="112" r="7" fill="#191919" stroke="#191919" stroke-width="1.4"/>
+<text x="354" y="116" font-size="12" text-anchor="end" fill="#5c5c5c">S</text>
+<polygon points="496.0,112.0 489.6,109.1 489.6,114.9" fill="#5c5c5c"/>
+<polyline points="414,112 491.1,112" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="504" y="98" width="92" height="198" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="550" y="201.29" font-size="13" text-anchor="middle" fill="#191919">隣の領域</text>
+<text x="354" y="96" font-size="13" text-anchor="end" fill="#191919">z</text>
+<text x="660" y="104" font-size="12.5" fill="#191919">どちらも size は 0 なので、</text>
+<text x="660" y="125" font-size="12.5" fill="#191919">z の端から外へは何も送らない。</text>
+<text x="660" y="167" font-size="12.5" fill="#191919">ある軸の交換が運ぶ面の広さは、</text>
+<text x="660" y="188" font-size="12.5" fill="#191919">ほかの軸の from, to, size から</text>
+<text x="660" y="209" font-size="12.5" fill="#191919">決まる。size が 0 でも、from と</text>
+<text x="660" y="230" font-size="12.5" fill="#191919">to の値は効く。</text>
+</svg>

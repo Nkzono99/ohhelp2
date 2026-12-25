@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="356" viewBox="0 0 900 356" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>Level ごとの受け持ち</title>
+<rect width="900" height="356" fill="#ffffff"/>
+<text x="309" y="26" font-size="14" text-anchor="middle" font-weight="bold" fill="#191919">Level 1</text>
+<text x="309" y="48" font-size="10.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_transbound1</text>
+<text x="475" y="26" font-size="14" text-anchor="middle" font-weight="bold" fill="#191919">Level 2</text>
+<text x="475" y="48" font-size="10.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_transbound2</text>
+<text x="641" y="26" font-size="14" text-anchor="middle" font-weight="bold" fill="#191919">Level 3</text>
+<text x="641" y="48" font-size="10.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_transbound3</text>
+<text x="807" y="26" font-size="14" text-anchor="middle" font-weight="bold" fill="#191919">Level 4p / 4s</text>
+<text x="807" y="48" font-size="10.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh4p_ / oh4s_transbound</text>
+<text x="14" y="92" font-size="13" fill="#191919">分担を決める</text>
+<rect x="228" y="68" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="309" y="92" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="394" y="68" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="475" y="92" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="560" y="68" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="641" y="92" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="726" y="68" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="807" y="92" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<text x="14" y="134" font-size="13" fill="#191919">family の中で配る・合計する</text>
+<rect x="228" y="110" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="309" y="134" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="394" y="110" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="475" y="134" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="560" y="110" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="641" y="134" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="726" y="110" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="807" y="134" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<text x="14" y="176" font-size="13" fill="#191919">粒子を送り、buffer に並べ直す</text>
+<rect x="228" y="152" width="162" height="38" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="309" y="176" font-size="12.5" text-anchor="middle" fill="#5c5c5c">アプリケーション</text>
+<rect x="394" y="152" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="475" y="176" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="560" y="152" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="641" y="176" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="726" y="152" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="807" y="176" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<text x="14" y="218" font-size="13" fill="#191919">座標から領域を求める</text>
+<rect x="228" y="194" width="162" height="38" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="309" y="218" font-size="12.5" text-anchor="middle" fill="#5c5c5c">アプリケーション</text>
+<rect x="394" y="194" width="162" height="38" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="475" y="218" font-size="12.5" text-anchor="middle" fill="#5c5c5c">アプリケーション</text>
+<rect x="560" y="194" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="641" y="218" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="726" y="194" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="807" y="218" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<text x="14" y="260" font-size="13" fill="#191919">場の配布・合計・境界の交換</text>
+<rect x="228" y="236" width="162" height="38" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="309" y="260" font-size="12.5" text-anchor="middle" fill="#5c5c5c">アプリケーション</text>
+<rect x="394" y="236" width="162" height="38" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="475" y="260" font-size="12.5" text-anchor="middle" fill="#5c5c5c">アプリケーション</text>
+<rect x="560" y="236" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="641" y="260" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<rect x="726" y="236" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="807" y="260" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<text x="14" y="302" font-size="13" fill="#191919">粒子を格子点ごとに並べる</text>
+<rect x="228" y="278" width="162" height="38" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="309" y="302" font-size="12.5" text-anchor="middle" fill="#5c5c5c">アプリケーション</text>
+<rect x="394" y="278" width="162" height="38" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="475" y="302" font-size="12.5" text-anchor="middle" fill="#5c5c5c">アプリケーション</text>
+<rect x="560" y="278" width="162" height="38" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="641" y="302" font-size="12.5" text-anchor="middle" fill="#5c5c5c">アプリケーション</text>
+<rect x="726" y="278" width="162" height="38" rx="3" fill="#e2e2e2" stroke="none" stroke-width="1"/>
+<text x="807" y="302" font-size="12.5" text-anchor="middle" fill="#191919">OhHelp</text>
+<text x="14" y="344" font-size="12.5" fill="#5c5c5c">粒子を動かす、電流・電荷を足す、場を解く、の 3 つは、どの Level でもアプリケーションの仕事。</text>
+</svg>

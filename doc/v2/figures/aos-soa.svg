@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>AoS と SoA の並び</title>
+<rect width="900" height="330" fill="#ffffff"/>
+<text x="20" y="28" font-size="14" font-weight="bold" fill="#191919">AoS: 粒子ごとに 1 つの record（既定）</text>
+<rect x="40" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="57" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">x</text>
+<rect x="74" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="91" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">vx</text>
+<rect x="108" y="48" width="50" height="38" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="133" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">region</text>
+<rect x="40" y="48" width="118" height="38" fill="none" stroke="#8c8c8c" stroke-width="1"/>
+<text x="99" y="104" font-size="12" text-anchor="middle" fill="#5c5c5c">粒子 0</text>
+<rect x="166" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="183" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">x</text>
+<rect x="200" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="217" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">vx</text>
+<rect x="234" y="48" width="50" height="38" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="259" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">region</text>
+<rect x="166" y="48" width="118" height="38" fill="none" stroke="#8c8c8c" stroke-width="1"/>
+<text x="225" y="104" font-size="12" text-anchor="middle" fill="#5c5c5c">粒子 1</text>
+<rect x="292" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="309" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">x</text>
+<rect x="326" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="343" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">vx</text>
+<rect x="360" y="48" width="50" height="38" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="385" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">region</text>
+<rect x="292" y="48" width="118" height="38" fill="none" stroke="#191919" stroke-width="2.4"/>
+<text x="351" y="104" font-size="12" text-anchor="middle" fill="#191919">粒子 2</text>
+<rect x="418" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="435" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">x</text>
+<rect x="452" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="469" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">vx</text>
+<rect x="486" y="48" width="50" height="38" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="511" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">region</text>
+<rect x="418" y="48" width="118" height="38" fill="none" stroke="#8c8c8c" stroke-width="1"/>
+<text x="477" y="104" font-size="12" text-anchor="middle" fill="#5c5c5c">粒子 3</text>
+<rect x="544" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="561" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">x</text>
+<rect x="578" y="48" width="34" height="38" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="595" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">vx</text>
+<rect x="612" y="48" width="50" height="38" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="637" y="72" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">region</text>
+<rect x="544" y="48" width="118" height="38" fill="none" stroke="#8c8c8c" stroke-width="1"/>
+<text x="603" y="104" font-size="12" text-anchor="middle" fill="#5c5c5c">粒子 4</text>
+<text x="20" y="132" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_set_particle_adapter → oh_context_bind_particles</text>
+<text x="20" y="176" font-size="14" font-weight="bold" fill="#191919">SoA: 項目ごとに 1 本の配列（列）</text>
+<text x="96" y="211" font-size="12" text-anchor="end" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">x</text>
+<rect x="104" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="129" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[0]</text>
+<rect x="154" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="179" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[1]</text>
+<rect x="204" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="229" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[2]</text>
+<rect x="254" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="279" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[3]</text>
+<rect x="304" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="329" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[4]</text>
+<rect x="354" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="379" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[5]</text>
+<rect x="404" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="429" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[6]</text>
+<rect x="454" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="479" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[7]</text>
+<rect x="504" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="529" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[8]</text>
+<rect x="554" y="192" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="579" y="210" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[9]</text>
+<text x="96" y="241" font-size="12" text-anchor="end" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">vx</text>
+<rect x="104" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="129" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[0]</text>
+<rect x="154" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="179" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[1]</text>
+<rect x="204" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="229" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[2]</text>
+<rect x="254" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="279" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[3]</text>
+<rect x="304" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="329" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[4]</text>
+<rect x="354" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="379" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[5]</text>
+<rect x="404" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="429" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[6]</text>
+<rect x="454" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="479" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[7]</text>
+<rect x="504" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="529" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[8]</text>
+<rect x="554" y="222" width="50" height="26" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="579" y="240" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[9]</text>
+<text x="96" y="271" font-size="12" text-anchor="end" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">region</text>
+<rect x="104" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="129" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[0]</text>
+<rect x="154" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="179" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[1]</text>
+<rect x="204" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="229" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[2]</text>
+<rect x="254" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="279" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[3]</text>
+<rect x="304" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="329" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[4]</text>
+<rect x="354" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="379" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[5]</text>
+<rect x="404" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="429" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[6]</text>
+<rect x="454" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="479" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[7]</text>
+<rect x="504" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="529" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[8]</text>
+<rect x="554" y="252" width="50" height="26" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="579" y="270" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">[9]</text>
+<rect x="204" y="190" width="50" height="90" fill="none" stroke="#191919" stroke-width="2.4"/>
+<text x="229" y="298" font-size="12" text-anchor="middle" fill="#191919">粒子 2</text>
+<text x="640" y="208" font-size="12.5" fill="#191919">同じ番号の要素が 1 つの粒子。</text>
+<text x="640" y="230" font-size="12.5" fill="#191919">登録した列だけが一緒に動く。</text>
+<text x="640" y="252" font-size="12.5" fill="#191919">OhHelp は AoS の写しを作らない。</text>
+<text x="20" y="320" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_set_particle_storage → oh_context_configure_soa → oh_context_bind_soa_particles</text>
+</svg>

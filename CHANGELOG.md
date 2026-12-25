@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Documentation
+
+- The usage guide is rewritten in Japanese with 23 figures, most of them in the
+  usage guide. New pages: how OhHelp works (`doc/v2/usage/concepts.md`) and the
+  geometry and field arguments of `oh_context_configure_level3()`
+  (`doc/v2/usage/level3-geometry.md`). `README.md` is in Japanese and
+  `README.en.md` in English.
+- Corrected in the usage guide:
+  - The examples passed `OH_MODE_NORMAL_PRIMARY` to every transbound, which
+    aborts in the step after the first rebalance. Pass the previous return value.
+  - Levels 1 and 2 need the regions set with `oh_context_configure_level3()` as
+    well (the field arguments can be `NULL`); a rebalance aborts without them.
+  - With Level 4p/4s, region weights are set after `oh4p_init()` / `oh4s_init()`,
+    not before.
+  - A SoA schema needs a coordinate column for every dimension in Level 3.
+- `doc/v2/figures/make_figures.py` draws the figures; `--check` compares the
+  committed SVG files with it.
+
 ## v2.7.1 - 2026-12-25
 
 ### Fixed

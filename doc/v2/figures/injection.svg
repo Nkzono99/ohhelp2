@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>粒子を足す関数と数の変化</title>
+<rect width="900" height="330" fill="#ffffff"/>
+<text x="20" y="28" font-size="14" font-weight="bold" fill="#191919">関数を呼ぶたびの数（nphgram）の変化</text>
+<text x="560" y="28" font-size="12.5" text-anchor="middle" fill="#5c5c5c">行き先 領域 4</text>
+<text x="690" y="28" font-size="12.5" text-anchor="middle" fill="#5c5c5c">行き先 領域 5</text>
+<text x="32" y="62" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_inject_particle_get(ctx, &amp;p)</text>
+<text x="32" y="80" font-size="12" fill="#5c5c5c">p を buffer の注入の領域に写す。戻り値は写しの場所</text>
+<rect x="528" y="47" width="64" height="32" rx="3" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="560" y="68" font-size="14" text-anchor="middle" fill="#191919">1</text>
+<text x="598" y="68" font-size="12.5" fill="#5c5c5c">+1</text>
+<rect x="658" y="47" width="64" height="32" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="690" y="68" font-size="14" text-anchor="middle" fill="#191919">0</text>
+<text x="32" y="110" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_remove_injected_particle(ctx, copy)</text>
+<text x="32" y="128" font-size="12" fill="#5c5c5c">数を戻し、写しに「消した」印を付ける</text>
+<rect x="528" y="95" width="64" height="32" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="560" y="116" font-size="14" text-anchor="middle" fill="#191919">0</text>
+<text x="598" y="116" font-size="12.5" fill="#5c5c5c">-1</text>
+<rect x="658" y="95" width="64" height="32" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="690" y="116" font-size="14" text-anchor="middle" fill="#191919">0</text>
+<text x="32" y="158" font-size="12" fill="#191919">copy の座標と region を領域 5 に書き換える</text>
+<rect x="528" y="143" width="64" height="32" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="560" y="164" font-size="14" text-anchor="middle" fill="#191919">0</text>
+<rect x="658" y="143" width="64" height="32" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="690" y="164" font-size="14" text-anchor="middle" fill="#191919">0</text>
+<text x="32" y="200" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_remap_injected_particle(ctx, copy)</text>
+<text x="32" y="218" font-size="12" fill="#5c5c5c">新しい行き先で数える</text>
+<rect x="528" y="185" width="64" height="32" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="560" y="206" font-size="14" text-anchor="middle" fill="#191919">0</text>
+<rect x="658" y="185" width="64" height="32" rx="3" fill="#e2e2e2" stroke="#bdbdbd" stroke-width="1"/>
+<text x="690" y="206" font-size="14" text-anchor="middle" fill="#191919">1</text>
+<text x="728" y="206" font-size="12.5" fill="#5c5c5c">+1</text>
+<line x1="20" y1="236" x2="880" y2="236" stroke="#bdbdbd" stroke-width="1"/>
+<text x="20" y="258" font-size="13" font-weight="bold" fill="#191919">remove を呼ばずに remap したとき</text>
+<text x="32" y="282" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">oh_context_remap_injected_particle(ctx, copy)</text>
+<text x="32" y="300" font-size="12" fill="#5c5c5c">前の数が残り、1 個の粒子が 2 個に数えられる</text>
+<rect x="528" y="267" width="64" height="32" rx="3" fill="#e2e2e2" stroke="#191919" stroke-width="2"/>
+<text x="560" y="288" font-size="14" text-anchor="middle" fill="#191919">1</text>
+<rect x="658" y="267" width="64" height="32" rx="3" fill="#e2e2e2" stroke="#191919" stroke-width="2"/>
+<text x="690" y="288" font-size="14" text-anchor="middle" fill="#191919">1</text>
+<text x="728" y="288" font-size="12.5" fill="#5c5c5c">+1</text>
+<text x="752" y="288" font-size="13" fill="#191919">二重計上</text>
+</svg>

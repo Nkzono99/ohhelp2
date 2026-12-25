@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="270" viewBox="0 0 900 270" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>family の中の場の受け渡し</title>
+<rect width="900" height="270" fill="#ffffff"/>
+<text x="20" y="28" font-size="14" font-weight="bold" fill="#191919">配る</text>
+<text x="20" y="48" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_bcast_field</text>
+<rect x="96" y="66" width="120" height="50" rx="4" fill="#dcebfb" stroke="#8c8c8c" stroke-width="1"/>
+<text x="156" y="87.125" font-size="13" text-anchor="middle" fill="#191919">持ち主</text>
+<text x="156" y="104.025" font-size="11.5" text-anchor="middle" fill="#191919">primary の配列</text>
+<rect x="20" y="176" width="86" height="50" rx="4" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="63" y="196.795" font-size="12" text-anchor="middle" fill="#191919">手伝う側</text>
+<text x="63" y="213.315" font-size="11.5" text-anchor="middle" fill="#191919">secondary</text>
+<polygon points="63.0,174.0 69.7,171.9 65.9,167.6" fill="#5c5c5c"/>
+<polyline points="126,118 66.6623,170.745" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="112" y="176" width="86" height="50" rx="4" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="155" y="196.795" font-size="12" text-anchor="middle" fill="#191919">手伝う側</text>
+<text x="155" y="213.315" font-size="11.5" text-anchor="middle" fill="#191919">secondary</text>
+<polygon points="155.0,174.0 158.0,167.7 152.3,167.6" fill="#5c5c5c"/>
+<polyline points="156,118 155.087,169.101" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="204" y="176" width="86" height="50" rx="4" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="247" y="196.795" font-size="12" text-anchor="middle" fill="#191919">手伝う側</text>
+<text x="247" y="213.315" font-size="11.5" text-anchor="middle" fill="#191919">secondary</text>
+<polygon points="247.0,174.0 244.2,167.6 240.4,171.8" fill="#5c5c5c"/>
+<polyline points="186,118 243.39,170.686" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="314" y="28" font-size="14" font-weight="bold" fill="#191919">持ち主に合計する</text>
+<text x="314" y="48" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_reduce_field</text>
+<rect x="390" y="66" width="120" height="50" rx="4" fill="#dcebfb" stroke="#8c8c8c" stroke-width="1"/>
+<text x="450" y="87.125" font-size="13" text-anchor="middle" fill="#191919">持ち主</text>
+<text x="450" y="104.025" font-size="11.5" text-anchor="middle" fill="#191919">primary の配列</text>
+<rect x="314" y="176" width="86" height="50" rx="4" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="357" y="196.795" font-size="12" text-anchor="middle" fill="#191919">手伝う側</text>
+<text x="357" y="213.315" font-size="11.5" text-anchor="middle" fill="#191919">secondary</text>
+<polygon points="420.0,118.0 413.3,120.1 417.1,124.4" fill="#5c5c5c"/>
+<polyline points="357,174 416.338,121.255" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="406" y="176" width="86" height="50" rx="4" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="449" y="196.795" font-size="12" text-anchor="middle" fill="#191919">手伝う側</text>
+<text x="449" y="213.315" font-size="11.5" text-anchor="middle" fill="#191919">secondary</text>
+<polygon points="450.0,118.0 447.0,124.3 452.7,124.4" fill="#5c5c5c"/>
+<polyline points="449,174 449.913,122.899" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="498" y="176" width="86" height="50" rx="4" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="541" y="196.795" font-size="12" text-anchor="middle" fill="#191919">手伝う側</text>
+<text x="541" y="213.315" font-size="11.5" text-anchor="middle" fill="#191919">secondary</text>
+<polygon points="480.0,118.0 482.8,124.4 486.6,120.2" fill="#5c5c5c"/>
+<polyline points="541,174 483.61,121.314" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="608" y="28" font-size="14" font-weight="bold" fill="#191919">全員に合計を配る</text>
+<text x="608" y="48" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_allreduce_field</text>
+<rect x="684" y="66" width="120" height="50" rx="4" fill="#dcebfb" stroke="#8c8c8c" stroke-width="1"/>
+<text x="744" y="87.125" font-size="13" text-anchor="middle" fill="#191919">持ち主</text>
+<text x="744" y="104.025" font-size="11.5" text-anchor="middle" fill="#191919">primary の配列</text>
+<rect x="608" y="176" width="86" height="50" rx="4" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="651" y="196.795" font-size="12" text-anchor="middle" fill="#191919">手伝う側</text>
+<text x="651" y="213.315" font-size="11.5" text-anchor="middle" fill="#191919">secondary</text>
+<polygon points="651.0,174.0 657.7,171.9 653.9,167.6" fill="#5c5c5c"/>
+<polygon points="714.0,118.0 707.3,120.1 711.1,124.4" fill="#5c5c5c"/>
+<polyline points="710.338,121.255 654.662,170.745" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="700" y="176" width="86" height="50" rx="4" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="743" y="196.795" font-size="12" text-anchor="middle" fill="#191919">手伝う側</text>
+<text x="743" y="213.315" font-size="11.5" text-anchor="middle" fill="#191919">secondary</text>
+<polygon points="743.0,174.0 746.0,167.7 740.3,167.6" fill="#5c5c5c"/>
+<polygon points="744.0,118.0 741.0,124.3 746.7,124.4" fill="#5c5c5c"/>
+<polyline points="743.913,122.899 743.087,169.101" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="792" y="176" width="86" height="50" rx="4" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="835" y="196.795" font-size="12" text-anchor="middle" fill="#191919">手伝う側</text>
+<text x="835" y="213.315" font-size="11.5" text-anchor="middle" fill="#191919">secondary</text>
+<polygon points="835.0,174.0 832.2,167.6 828.4,171.8" fill="#5c5c5c"/>
+<polygon points="774.0,118.0 776.8,124.4 780.6,120.2" fill="#5c5c5c"/>
+<polyline points="777.61,121.314 831.39,170.686" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="20" y="254" font-size="12.5" fill="#5c5c5c">手伝いが無い step では、どの関数も何もしない。E, B は「配る」、電流・電荷は「合計」を使う。</text>
+</svg>

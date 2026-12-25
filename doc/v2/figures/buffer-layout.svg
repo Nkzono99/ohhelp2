@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="322" viewBox="0 0 900 322" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>transbound の後の粒子の buffer</title>
+<rect width="900" height="322" fill="#ffffff"/>
+<text x="20" y="28" font-size="14" font-weight="bold" fill="#191919">transbound の後の粒子の buffer（species が 2 つのとき）</text>
+<rect x="24" y="92" width="150" height="58" fill="#dcebfb" stroke="#8c8c8c" stroke-width="1"/>
+<text x="99" y="116" font-size="13" text-anchor="middle" fill="#191919">species 0</text>
+<text x="99" y="136" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">totalp[0][0]</text>
+<rect x="174" y="92" width="120" height="58" fill="#dcebfb" stroke="#8c8c8c" stroke-width="1"/>
+<text x="234" y="116" font-size="13" text-anchor="middle" fill="#191919">species 1</text>
+<text x="234" y="136" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">totalp[0][1]</text>
+<rect x="294" y="92" width="120" height="58" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="354" y="116" font-size="13" text-anchor="middle" fill="#191919">species 0</text>
+<text x="354" y="136" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">totalp[1][0]</text>
+<rect x="414" y="92" width="104" height="58" fill="#fde4d8" stroke="#8c8c8c" stroke-width="1"/>
+<text x="466" y="116" font-size="13" text-anchor="middle" fill="#191919">species 1</text>
+<text x="466" y="136" font-size="11" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">totalp[1][1]</text>
+<rect x="518" y="92" width="110" height="58" fill="#d5f4ec" stroke="#8c8c8c" stroke-width="1"/>
+<text x="573" y="116" font-size="13" text-anchor="middle" fill="#191919">足した粒子</text>
+<text x="573" y="136" font-size="11" text-anchor="middle" fill="#5c5c5c">注入の領域</text>
+<rect x="628" y="92" width="246" height="58" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="751" y="126" font-size="13" text-anchor="middle" fill="#191919">空き</text>
+<polyline points="26,86 26,80 292,80 292,86" fill="none" stroke="#5c5c5c" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="159" y="72" font-size="13" text-anchor="middle" fill="#191919">primary: 領域 sdid[0]</text>
+<polyline points="296,86 296,80 516,80 516,86" fill="none" stroke="#5c5c5c" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="406" y="72" font-size="13" text-anchor="middle" fill="#191919">secondary: 領域 sdid[1]</text>
+<polygon points="24.0,153.0 21.1,159.4 26.9,159.4" fill="#5c5c5c"/>
+<polyline points="24,178 24,157.9" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="24" y="195" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">pbase[0]</text>
+<text x="24" y="214" font-size="12.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">pbase(1)</text>
+<polygon points="294.0,153.0 291.1,159.4 296.9,159.4" fill="#5c5c5c"/>
+<polyline points="294,178 294,157.9" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="294" y="195" font-size="12.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">pbase[1]</text>
+<text x="294" y="214" font-size="12.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">pbase(2)</text>
+<polygon points="518.0,153.0 515.1,159.4 520.9,159.4" fill="#5c5c5c"/>
+<polyline points="518,178 518,157.9" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="518" y="195" font-size="12.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">pbase[2]</text>
+<text x="518" y="214" font-size="12.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">pbase(3)</text>
+<polygon points="874.0,153.0 871.1,159.4 876.9,159.4" fill="#5c5c5c"/>
+<polyline points="874,178 874,157.9" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="874" y="195" font-size="12.5" text-anchor="end" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">maxlocalp</text>
+<text x="874" y="214" font-size="12.5" text-anchor="end" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">maxlocalp</text>
+<text x="342" y="195" font-size="12" fill="#191919">（C）</text>
+<text x="342" y="214" font-size="12" fill="#5c5c5c">（Fortran）</text>
+<text x="24" y="262" font-size="12.5" fill="#5c5c5c">pbase の値は、C でも Fortran でも 0 から数えた位置。Fortran の配列では、primary が p(pbase(1)+1 : pbase(2))、</text>
+<text x="24" y="282" font-size="12.5" fill="#5c5c5c">secondary が p(pbase(2)+1 : pbase(3)) になる。</text>
+<text x="24" y="306" font-size="12.5" fill="#5c5c5c">足した粒子は、次の transbound で primary か secondary の並びに入る。</text>
+</svg>

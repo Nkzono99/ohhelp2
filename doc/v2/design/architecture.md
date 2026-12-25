@@ -8,6 +8,8 @@ For historical v1 behavior and the original PDF-derived manuals, see
 [`../../v1/`](../../v1/). v2 documentation does not treat v1 signatures as the
 primary user interface.
 
+![The application calls the C headers or the Fortran module ohhelp_v2. Both work on a context, which holds communicators, weights, the adapter or schema, accounting, and geometry. The implementation files below it use MPI](../figures/architecture.svg)
+
 ## Public Layers
 
 The C v2 API is centered on:

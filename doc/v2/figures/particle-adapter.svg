@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="910" height="350" viewBox="0 0 910 350" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>粒子の構造体と adapter の設定</title>
+<rect width="910" height="350" fill="#ffffff"/>
+<text x="20" y="28" font-size="14" font-weight="bold" fill="#191919">struct my_particle の 1 粒子</text>
+<rect x="40" y="60" width="112" height="44" fill="#f3f3f3" stroke="#8c8c8c" stroke-width="1"/>
+<text x="96" y="87" font-size="12" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">x</text>
+<text x="41" y="55" font-size="10.5" fill="#5c5c5c">0</text>
+<rect x="152" y="60" width="112" height="44" fill="#f3f3f3" stroke="#8c8c8c" stroke-width="1"/>
+<text x="208" y="87" font-size="12" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">y</text>
+<text x="153" y="55" font-size="10.5" fill="#5c5c5c">8</text>
+<rect x="264" y="60" width="112" height="44" fill="#f3f3f3" stroke="#8c8c8c" stroke-width="1"/>
+<text x="320" y="87" font-size="12" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">z</text>
+<text x="265" y="55" font-size="10.5" fill="#5c5c5c">16</text>
+<rect x="376" y="60" width="112" height="44" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="432" y="87" font-size="12" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">vx</text>
+<text x="377" y="55" font-size="10.5" fill="#5c5c5c">24</text>
+<rect x="488" y="60" width="112" height="44" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="544" y="87" font-size="12" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">vy</text>
+<text x="489" y="55" font-size="10.5" fill="#5c5c5c">32</text>
+<rect x="600" y="60" width="112" height="44" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="656" y="87" font-size="12" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">vz</text>
+<text x="601" y="55" font-size="10.5" fill="#5c5c5c">40</text>
+<rect x="712" y="60" width="56" height="44" fill="#e2e2e2" stroke="#8c8c8c" stroke-width="1"/>
+<text x="740" y="87" font-size="12" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">region</text>
+<text x="713" y="55" font-size="10.5" fill="#5c5c5c">48</text>
+<rect x="768" y="60" width="56" height="44" fill="#e2e2e2" stroke="#8c8c8c" stroke-width="1"/>
+<text x="796" y="87" font-size="12" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">species</text>
+<text x="769" y="55" font-size="10.5" fill="#5c5c5c">52</text>
+<text x="825" y="55" font-size="10.5" fill="#5c5c5c">56</text>
+<polyline points="42,109 42,115 374,115 374,109" fill="none" stroke="#5c5c5c" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="40" y="136" font-size="12.5" fill="#191919">座標（使うときだけ）</text>
+<text x="40" y="155" font-size="11.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">x_offset 0, y_offset 8, z_offset 16</text>
+<text x="544" y="136" font-size="12.5" text-anchor="middle" fill="#5c5c5c">速度などは設定しない</text>
+<text x="544" y="155" font-size="12.5" text-anchor="middle" fill="#5c5c5c">粒子と一緒に運ばれる</text>
+<polygon points="740.0,107.0 737.1,113.4 742.9,113.4" fill="#5c5c5c"/>
+<polyline points="740,180 740,111.9" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="796.0,107.0 793.1,113.4 798.9,113.4" fill="#5c5c5c"/>
+<polyline points="796,180 796,111.9" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="746" y="196" font-size="12.5" text-anchor="end" fill="#191919">行き先の領域</text>
+<text x="746" y="214" font-size="11.5" text-anchor="end" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">region_offset 48</text>
+<text x="784" y="196" font-size="12.5" fill="#191919">species</text>
+<text x="784" y="214" font-size="11.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">species_offset 52</text>
+<text x="20" y="254" font-size="14" font-weight="bold" fill="#191919">粒子の配列</text>
+<rect x="40" y="272" width="118" height="30" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="99" y="292" font-size="11.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">particles[0]</text>
+<rect x="158" y="272" width="118" height="30" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="217" y="292" font-size="11.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">particles[1]</text>
+<rect x="276" y="272" width="118" height="30" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="335" y="292" font-size="11.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">particles[2]</text>
+<rect x="394" y="272" width="118" height="30" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="453" y="292" font-size="11.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">particles[3]</text>
+<rect x="512" y="272" width="118" height="30" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="571" y="292" font-size="11.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">particles[4]</text>
+<rect x="630" y="272" width="118" height="30" fill="#ffffff" stroke="#8c8c8c" stroke-width="1"/>
+<text x="689" y="292" font-size="11.5" text-anchor="middle" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#191919">particles[5]</text>
+<text x="758" y="292" font-size="14" fill="#191919">…</text>
+<polygon points="158.0,316.0 151.6,313.1 151.6,318.9" fill="#5c5c5c"/>
+<polygon points="40.0,316.0 46.4,318.9 46.4,313.1" fill="#5c5c5c"/>
+<polyline points="44.9,316 153.1,316" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="168" y="320" font-size="12" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">adapter.stride = sizeof(struct my_particle) = 56</text>
+</svg>

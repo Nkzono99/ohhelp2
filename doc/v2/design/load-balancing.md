@@ -4,6 +4,12 @@ v2 balances estimated work, not only particle count.
 
 For historical count-based behavior, see [`../../v1/`](../../v1/).
 
+![Particles in 4 by 4 regions and the number of particles per process. 420 particles gather in region 5; after OhHelp shared the work every process has 100](../figures/overview.en.svg)
+
+The bars are the output of [`balance_example.c`](../figures/balance_example.c)
+with the default weights. The process of region `m` always keeps region `m`
+(primary) and takes particles of at most one more region (secondary).
+
 ## Load Model
 
 Each region has a `double` / `real(c_double)` weight. The scheduler computes:
@@ -84,6 +90,8 @@ weights. All processes therefore have to set the same weights, between the same
 two `transbound` calls.
 
 ## What a Transbound Exchanges First
+
+![Up to v2.6.0 a process sent its counts to all processes; since v2.7.0 it sends them only to the owners of the regions adjacent to its own and its helped region](../figures/transbound-exchange.svg)
 
 Before it decides anything, a transbound makes three things known: to every
 process, how many particles each other process holds for its region; to all

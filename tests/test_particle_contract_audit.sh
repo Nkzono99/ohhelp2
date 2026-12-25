@@ -185,6 +185,7 @@ check_present '#ifndef OHHELP4P_H' include/ohhelp4p.h
 check_present '#ifndef OHHELP4S_H' include/ohhelp4s.h
 check_present '^name = "ohhelp2"' fpm.toml
 check_present '^# ohhelp2' README.md
+check_present '^# ohhelp2' README.en.md
 check_present 'ohhelp_v2' README.md
 check_present '#include "ohhelp1.h"' include/ohhelp_c.h
 check_present '#include "ohhelp2.h"' include/ohhelp_c.h
@@ -248,13 +249,16 @@ check_present '--fail-under-line "\$COVERAGE_MIN_LINE"' scripts/coverage.sh
 check_present '\$REPORT_DIR/coverage.xml' scripts/coverage.sh
 check_present '\$REPORT_DIR/index.html' scripts/coverage.sh
 check_present 'scripts/coverage.sh' README.md
-check_present 'legacy-inclusive source report' README.md
-check_present 'v2 modernization surface' README.md
+check_present 'v1 から引き継いだ部分を含む' README.md
+check_present 'legacy-inclusive source report' README.en.md
+check_present 'v2 で書き直した部分' README.md
+check_present 'v2 modernization surface' README.en.md
 check_present 'Run coverage gate' .github/workflows/ci.yml
 check_present 'COVERAGE_MIN_LINE: "85"' .github/workflows/ci.yml
 check_present 'actions/upload-artifact@v4' .github/workflows/ci.yml
 check_present 'COVERAGE=1 bash scripts/docker-build-test.sh' README.md
-check_present 'Fortran and C coverage' README.md
+check_present 'C と Fortran の coverage' README.md
+check_present 'Fortran and C coverage' README.en.md
 
 check_present '#include "ohhelp1.h"' include/ohhelp2.h
 check_present '#include "ohhelp2.h"' include/ohhelp3.h
@@ -371,7 +375,7 @@ check_absent 'oh_context_bind_particle_accounting\(ctx, nphgram' \
   doc/v2/usage/pic-lifecycle.md doc/v2/usage/v2-particle-and-weight.md
 check_present 'previous context-owned output pointers as stale' \
   doc/v2/design/context.md
-check_present '`rcounts` / `scounts` from the legacy raw initializer' \
+check_present_literal 'v1 の初期化関数が受け取る `rcounts` / `scounts`）を、context に結び付ける方法はまだありません' \
   doc/v2/usage/api-by-level.md
 check_absent '\binit1\(' src/c/ohhelp2.c src/c/ohhelp3.c
 check_absent 'init1_state\(\) currently supports only the default context' \
@@ -1010,7 +1014,7 @@ check_present 'oh_context_set_particle_mpi_type(context, int(MPI_BYTE' \
   tests/test_oh_context_particle_layout_guard_fortran.F90
 check_present 'oh_context_unbind_particles()' \
   doc/v2/usage/v2-particle-and-weight.md
-check_present 'Set the particle adapter or particle MPI datatype before binding' \
+check_present_literal 'adapter は、粒子の配列を結び付ける前に設定します' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
 check_present 'oh_context_unbind_particles()' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
@@ -1020,7 +1024,7 @@ check_present 'oh3_particle_adapter_use_position_fields' \
   doc/v2/usage/pic-lifecycle.md
 check_present 'oh3_particle_adapter_use_position_fields' \
   doc/v2/usage/v2-particle-and-weight.md
-check_present 'coordinate offsets without installing Level 3 mapping callbacks' \
+check_present_literal '座標の位置を記録するだけで、行き先の決め方は変えない' \
   doc/v2/usage/v2-particle-and-weight.md
 check_present 'oh_context_configure_particles()` before binding particles' \
   doc/v2/design/context.md
@@ -1149,7 +1153,8 @@ check_absent 'uncommitted changes' scripts/check-v1-markdown.sh
 check_present 'requirements-doc\.txt' scripts/check-v1-markdown.sh
 check_present 'requires Python >=3\.10' requirements-doc.txt
 check_present 'check-v1-markdown\.sh' README.md
-check_present 'Python 3\.10 or newer' README.md
+check_present 'Python 3\.10 以上' README.md
+check_present 'Python 3\.10 or newer' README.en.md
 check_present 'PYTHON=python3\.11' README.md
 check_present 'MPIFC' README.md
 check_present 'MPICC' README.md
@@ -1308,8 +1313,10 @@ check_absent '^expect_mpi_failure_cases' scripts/docker-build-test.sh
 check_present 'grep -Fq -- "\$expected" "\$log_file"' scripts/docker-build-test.sh
 check_present 'ffree-line-length-none' scripts/docker-build-test.sh
 check_present 'EPSILON=1\.0d0,MU=1\.0d0' sample/sample.F90
-check_present 'particle adapter handles' README.md
+check_present 'particle adapter' README.md
+check_present '^  adapter handles' README.en.md
 check_present 'oh2_init_raw().*oh3_init_raw()' README.md
+check_present 'oh2_init_raw().*oh3_init_raw()' README.en.md
 check_present 'Fortran からも Level 1-4 は利用対象' doc/v2/usage/README.md
 check_present 'ohhelp_v2` module' doc/v2/usage/README.md
 check_present '任意の Fortran 粒子 layout' doc/v2/usage/README.md
@@ -1330,13 +1337,13 @@ check_present 'Fortran では `ohhelp_v2` の opaque handle' \
   doc/v2/usage/api-by-level-fortran.md
 check_present 'oh2_init_raw().*oh3_init_raw()' \
   doc/v2/usage/api-by-level-fortran.md
-check_present 'zero-based `ftype` / `ctype` ids' \
+check_present_literal '場の `ftype` と交換の `ctype` は 0 から数えます' \
   doc/v2/usage/api-by-level-fortran.md
 check_present 'この legacy helper では' doc/v2/usage/api-by-level-fortran.md
 check_present '変換されません' doc/v2/usage/api-by-level-fortran.md
-check_present 'does not promise full historical `oh3_init` field descriptor' \
+check_present_literal '`cfields`、`ftypes`、`ctypes`、`fsizes` は context の形のまま扱います' \
   doc/v2/usage/api-by-level-fortran.md
-check_present 'recommended migration path for existing Fortran Level 3 callers' \
+check_present_literal '`oh3_init_raw()` で初期化する移行のしかたを勧めます' \
   doc/v2/usage/pic-lifecycle-fortran.md
 check_present 'sample/sample\.F90' \
   doc/v2/usage/README.md
@@ -1348,9 +1355,9 @@ check_present 'particles_ptr = c_loc(particles(1))' \
   doc/v2/usage/api-by-level-fortran.md
 check_present 'particles_ptr = c_loc(particles(1))' \
   doc/v2/usage/pic-lifecycle-fortran.md
-check_present 'nphgram_ptr = c_loc(nphgram(1))' \
+check_present_literal 'nphgram_ptr = c_loc(nphgram(1,1,1))' \
   doc/v2/usage/api-by-level-fortran.md
-check_present 'totalp_ptr = c_loc(totalp(1))' \
+check_present_literal 'totalp_ptr = c_loc(totalp(1,1))' \
   doc/v2/usage/api-by-level-fortran.md
 check_present 'pbase_ptr = c_loc(pbase(1))' \
   doc/v2/usage/api-by-level-fortran.md
@@ -1372,9 +1379,9 @@ check_present 'oh_particle_adapter_destroy(adapter)' \
   doc/v2/usage/pic-lifecycle-fortran.md
 check_present 'call oh_particle_adapter_destroy(adapter)' \
   tests/test_oh_v2_fortran_raw_init_runtime.F90
-check_present '`oh_context_set_particle_adapter()` and the default `oh_set_particle_adapter()`' \
+check_present_literal '`oh_context_set_particle_adapter()` と、既定の context に使う `oh_set_particle_adapter()`' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
-check_present 'copy the adapter state they need, including the MPI datatype' \
+check_present_literal 'adapter の写しを取ります' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
 check_present 'oh_particle_adapter_make_byte_type(sizeof(struct my_particle)' \
   doc/v2/usage/api-by-level.md
@@ -1389,11 +1396,11 @@ check_present 'oh_context_inject_particle_get' \
   doc/v2/usage/pic-lifecycle-fortran.md
 check_present 'callback adapter' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
-check_present 'custom particle layout の raw init' \
+check_present_literal 'raw init（`oh2_init_raw()`、`oh3_init_raw()`）に渡す配列も同じです' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
-check_present 'raw init の lifetime / ownership contract' \
+check_present_literal '既定の context を使い終わるまで残しておきます' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
-check_present 'mutable accounting state' \
+check_present_literal '中身は transbound が並べ替え、書き換えます' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
 check_present 'borrowed buffer' doc/v2/usage/v2-particle-and-weight.md
 check_present 'accounting arrays' doc/v2/usage/v2-particle-and-weight.md
@@ -1649,7 +1656,7 @@ check_present 'oh_fortran_context_is_level3_configured' include/oh_fortran_v2.h
 check_present 'oh_context_region_count(context)' tests/test_oh_v2_fortran.F90
 check_present 'oh_context_is_level3_configured(context)' \
   tests/test_oh_v2_fortran.F90
-check_present '`size(weights)` must match the number of regions/nodes in the context' \
+check_present_literal '`size(weights)` は領域の数と同じにします' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
 check_present 'count-equivalent compatibility path' \
   doc/v2/design/load-balancing.md
@@ -1691,13 +1698,13 @@ check_present 'oh3_init_raw' tests/test_oh_v2_fortran.F90
 check_present 'oh_particle_adapter_use_level3_position_fields' \
   doc/v2/usage/api-by-level-fortran.md
 check_order doc/v2/usage/api-by-level-fortran.md \
-  'oh_particle_adapter_use_level3_position_fields' \
-  'oh_context_set_particle_adapter'
+  'call oh_particle_adapter_use_level3_position_fields' \
+  'call oh_set_particle_adapter(adapter)'
 check_present '`pbuf` は inout pointer slot' \
   doc/v2/usage/api-by-level-fortran.md
 check_present 'oh_particle_adapter_set_callbacks' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
-check_present 'position fields do not replace integer-region `map_to_subdomain`' \
+check_present_literal '`oh_particle_adapter_use_integer_fields()` を先に呼んでいれば、`region` のまま' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
 check_present 'oh_context_inject_particle_get()` が' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
@@ -2367,7 +2374,7 @@ check_present 'map_to_subdomain()' doc/v2/design/particle-adapter.md
 check_present '\[0, n_of_nodes)' doc/v2/design/particle-adapter.md
 check_present 'oh_remove_injected_particle()' doc/v2/design/particle-adapter.md
 check_present 'oh_inject_particle_get()' doc/v2/design/particle-adapter.md
-check_present '`type(c_ptr)` handle through the v2 Fortran module' \
+check_present_literal '（Fortran では `type(c_ptr)` で返ります）' \
   doc/v2/usage/pic-lifecycle.md
 check_absent 'oh_context_inject_particle\(ctx, &particle\)' \
   doc/v2/usage/pic-lifecycle.md
@@ -2378,13 +2385,13 @@ check_absent 'call oh_context_inject_particle\(ctx, particle_ptr\)' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
 check_absent 'oh_context_inject_particle\(context, particle\)' \
   tests/test_oh_context_header.c
-check_present 'Typed access is recovered' \
+check_present_literal '`c_f_pointer()` で型の付いた' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
 check_present 'remap_injected_particle()` is additive' \
   doc/v2/design/particle-adapter.md
-check_present 'remap_injected_particle()` is additive' \
+check_present_literal '`oh_context_remap_injected_particle()` は加算だけをします' \
   doc/v2/usage/pic-lifecycle.md
-check_present 'remap_injected_particle()` is additive' \
+check_present_literal '`oh_context_remap_injected_particle()` は加算だけをします' \
   doc/v2/usage/pic-lifecycle-fortran.md
 check_present '二重計上' doc/v2/usage/v2-particle-and-weight.md
 check_present 'remap is additive' AGENTS.md
@@ -2444,8 +2451,8 @@ check_present 'not a full `oh3_init` field descriptor compatibility layer' \
   doc/v2/design/index-conventions.md
 check_present 'does not preserve the full historical Fortran field descriptor' \
   doc/v2/design/context.md
-check_present 'pbase\(2\).*secondary split' doc/v2/usage/api-by-level-fortran.md
-check_present 'pbase\(3\).*total local particle count' \
+check_present_literal '`pbase(2)` は primary と secondary の区切り' doc/v2/usage/api-by-level-fortran.md
+check_present_literal '`pbase(3)` は手元の粒子の総数' \
   doc/v2/usage/api-by-level-fortran.md
 check_present 'buffer capacity' doc/v2/usage/api-by-level-fortran.md
 check_present 'oh_context_max_local_particles_for_capacity' \
@@ -2453,7 +2460,7 @@ check_present 'oh_context_max_local_particles_for_capacity' \
 check_present 'oh_context_bind_region_ids' doc/v2/usage/api-by-level.md
 check_present 'oh_context_max_local_particles_for_capacity' \
   doc/v2/usage/pic-lifecycle-fortran.md
-check_present 'ctype.*field-operation `ftype` values are zero-based' \
+check_present_literal '場と交換の番号（`ftype`、`ctype`） | 0 から' \
   doc/v2/usage/pic-lifecycle-fortran.md
 check_present 'oh_context_get_region_ids' doc/v2/usage/pic-lifecycle.md
 check_absent '\bp\.nid\s*=' doc/v2/usage/api-by-level.md doc/v2/usage/pic-lifecycle.md

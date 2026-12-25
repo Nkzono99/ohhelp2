@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.7.0 - 2026-12-25
+
 ### Changed
 
 - A transbound in the normal access mode no longer calls `MPI_Alltoall` on the

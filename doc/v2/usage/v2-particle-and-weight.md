@@ -66,7 +66,7 @@ particles[i].x = particles[i].y = particles[i].z = -1e30;
 座標は、計算領域全体の中の位置です。単位は格子の幅で、ほかの単位を使うなら [格子の幅](level3-geometry.md#座標の単位) を設定します。
 
 `oh3_particle_adapter_use_neighbor_position_fields()` は、隣への行き先を求める callback（`map_to_neighbor`）を登録します。
-2.7.1 の transbound はこの callback を呼ばないので、転送の結果は変わりません。
+いまの版の transbound はこの callback を呼ばないので、転送の結果は変わりません。
 
 ### adapter を変えるとき
 

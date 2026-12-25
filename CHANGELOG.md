@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.7.2 - 2026-12-25
+
 ### Fixed
 
 - An AoS transbound that gives a process more particles than its buffer holds
@@ -24,8 +26,8 @@
 
 ### Documentation
 
-- The usage guide is rewritten in Japanese with 23 figures, most of them in the
-  usage guide. New pages: how OhHelp works (`doc/v2/usage/concepts.md`) and the
+- The usage guide is rewritten in Japanese, and the documentation has 23 new
+  figures. New pages: how OhHelp works (`doc/v2/usage/concepts.md`) and the
   geometry and field arguments of `oh_context_configure_level3()`
   (`doc/v2/usage/level3-geometry.md`). `README.md` is in Japanese and
   `README.en.md` in English.

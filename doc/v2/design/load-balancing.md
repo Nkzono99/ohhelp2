@@ -83,6 +83,49 @@ Every process derives the schedule by itself from the replicated counts and
 weights. All processes therefore have to set the same weights, between the same
 two `transbound` calls.
 
+## What a Transbound Exchanges First
+
+Before it decides anything, a transbound makes three things known: to every
+process, how many particles each other process holds for its region; to all
+processes, the population of every region and, in secondary mode, how many
+particles every process keeps where they are; and whether a particle left the
+neighborhood it was in (the "anywhere" mode).
+
+A process can hold particles for a region without the "anywhere" mode only if
+the region is adjacent to its own region or, as a helper, to the region it
+helps. It sends its counts for a region to these processes alone, as
+non-blocking point-to-point messages: at most 26 in primary mode and 53 in
+secondary mode, whatever the number of processes. The process of region `m`
+receives from the regions `m` is adjacent to and from their helpers. Both
+sides read this from data that all processes hold (the neighbors of every
+region, gathered once, and the family tree), so the messages match whatever
+the counts are.
+
+One `MPI_Allreduce` follows. Every process fills its own slots of an array of
+zeros and all processes sum the arrays: the population of its region (the sum
+of the counts it received) and, in secondary mode, its staying primary and
+secondary particles packed into one 64-bit integer. Two more slots count the
+processes that saw a particle outside its neighborhood (the "anywhere" flag)
+and those that hold a count their messages did not carry. The sums are exact,
+so all processes get the values a gather would give them; the reduction is
+used because a gather of the same size is several times slower on a few
+hundred processes. A particle that jumped over regions shows up as a count
+that was not carried. All processes then repeat the exchange with the complete
+`MPI_Alltoall`, and reduce again. The tables are the same as those of the
+complete exchange in both cases.
+
+The load of a region is its population times its weight, computed by every
+process from the summed population. It does not depend on the order in which
+MPI sums, and with weights of `1.0` it equals the population exactly. With
+non-uniform weights it can differ in the last bits from the sum of the
+per-process products that v2.6.0 reduced.
+
+Up to v2.6.0 a transbound called `MPI_Alltoall` on the histograms (a message
+to every process), two `MPI_Allreduce` (population and load) and, in secondary
+mode, two `MPI_Allgather` (staying particles). `OH_STEP_COLLECTIVES=legacy` in
+the environment of all processes selects that sequence; it exists to compare
+timings and results.
+
 ## Integer Donor Assignments and Heap Ordering
 
 The count-equivalent compatibility path rounds per-process targets to the

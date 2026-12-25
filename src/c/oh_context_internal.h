@@ -32,6 +32,7 @@ struct oh_state {
   double n_of_local_load_max;
   int weighted_load_balancing;
   dint *n_of_particles_to_stay;
+  struct S_step_exchange *step_exchange;
   int *total_particles;
   int *total_particles_next;
   int particle_accounting_bound;
@@ -198,5 +199,7 @@ void oh_context_bind_particle_accounting_state(struct oh_state *state,
                                                int **nphgram, int **totalp,
                                                int **pbase, int ownership);
 void oh_context_unbind_particle_accounting_state(struct oh_state *state);
+void oh1_reset_step_exchange_state(struct oh_state *state);
+void oh1_free_step_exchange_state(struct oh_state *state);
 
 #endif

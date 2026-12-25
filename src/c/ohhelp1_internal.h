@@ -49,6 +49,29 @@ struct S_node {
 };
 EXTERN struct S_node *Nodes, *NodesNext, **NodeQueue;
 
+/* What a transbound exchanges before it schedules the particle transfer: the
+   histogram of every process, and from it the population and the staying
+   particles of every region. OH_STEP_SPARSE sends a histogram only to the
+   processes that can have a count for it, and gathers the rest in one
+   collective. OH_STEP_LEGACY is the sequence up to v2.6.0, kept for
+   comparison. See doc/v2/design/load-balancing.md. */
+#define OH_STEP_LEGACY 0
+#define OH_STEP_SPARSE 1
+struct S_step_exchange {
+  int nn;                               /* 0 until the tables are built */
+  int mode;                             /* OH_STEP_*, same on all processes */
+  int (*neighbors)[OH_NEIGHBORS];       /* [nn] distinct neighbors of every
+                                           region; negative for none */
+  int *inverse, n_inverse;              /* regions this one is adjacent to */
+  int *mark, epoch;                     /* [nn] set membership by epoch */
+  int *peers;                           /* [nn] */
+  MPI_Request *requests;                /* [2*nn] */
+  dint *mine, *summed;                  /* [2+2*nn] contribution, sum over all */
+  int *stay;                            /* [2][nn] primary, secondary */
+  int stay_valid;                       /* stay[] is of this transbound */
+  dint steps[3];                        /* sparse, sparse then full, legacy */
+};
+
 /* Heap structure for load rebalancing */
 struct S_heap {
   int n, *node, *index;

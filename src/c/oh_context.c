@@ -485,6 +485,7 @@ oh_context_apply_neighbors(struct oh_state *state,
   int *temp = state->temp_array;
   int i;
 
+  oh1_reset_step_exchange_state(state);
   memcpy(state->neighbors[1], raw, sizeof(int)*OH_NEIGHBORS);
   memcpy(state->neighbors[2], raw, sizeof(int)*OH_NEIGHBORS);
   state->dst_neighbors = state->neighbors[0];
@@ -745,6 +746,7 @@ oh_context_destroy(struct oh_state *context) {
   oh3_free_context_state(context);
   free_context_level2_storage(context);
   free_context_level1_storage(context);
+  oh1_free_step_exchange_state(context);
   free_context_particle_type(context);
   free_context_region_id_storage(context);
   free(context->region_weights);

@@ -408,6 +408,19 @@ for storage in aos soa; do
   run_mpi -n 6 build/docker/test_oh_inject_beside_helped "$storage"
   run_mpi -n 8 build/docker/test_oh_inject_beside_helped "$storage"
 done
+$MPICC -Iinclude -Isrc/c tests/test_oh_step_collectives.c \
+  $C_CORE_OBJS \
+  -o build/docker/test_oh_step_collectives
+for what in counts aos soa; do
+  run_mpi -n 4 build/docker/test_oh_step_collectives "$what"
+  run_mpi -n 7 build/docker/test_oh_step_collectives "$what"
+  run_mpi -n 8 build/docker/test_oh_step_collectives "$what" 4 2 1
+  run_mpi -n 8 build/docker/test_oh_step_collectives "$what" 2 2 2
+done
+run_mpi -n 6 build/docker/test_oh_step_collectives counts 6 1 1 300 weighted
+run_mpi -n 8 build/docker/test_oh_step_collectives counts 4 2 1 300 weighted
+run_mpi -n 6 build/docker/test_oh_step_collectives aos 6 1 1 60 weighted
+run_mpi -n 8 build/docker/test_oh_step_collectives soa 4 2 1 60 weighted
 $MPICC -Iinclude -Isrc/c tests/test_oh_context_default_region_ids.c \
   $C_CORE_OBJS \
   -o build/docker/test_oh_context_default_region_ids

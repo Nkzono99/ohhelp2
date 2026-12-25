@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+## v2.7.0 - 2026-12-25
+
+### Changed
+
+- A transbound in the normal access mode no longer calls `MPI_Alltoall` on the
+  particle histograms. A process sends its counts only to the processes that
+  can hold a count for it (the neighbors of its region and of the region it
+  helps; at most 26 messages in primary mode and 53 in secondary mode, whatever
+  the number of processes), and one `MPI_Allreduce` over per-process slots
+  (population of the own region, staying particles, two flags) replaces the two
+  `MPI_Allreduce` (population and load of the regions) and, in secondary mode,
+  the two `MPI_Allgather` of the staying particles.
+  World-wide collectives per transbound: 3 to 1 in primary mode, 5 to 1 in
+  secondary mode. A step with a particle that jumped over regions repeats the
+  exchange with the complete `MPI_Alltoall`. The tables, the schedules and the
+  delivered particles are the same as before.
+- The load of a region is its population times its weight, computed by every
+  process, instead of an `MPI_Allreduce` over per-process products. With
+  uniform weights the value is the same. With non-uniform weights it can differ
+  in the last bits.
+- `OH_STEP_COLLECTIVES=legacy` in the environment of all processes selects the
+  sequence of v2.6.0, to compare timings and results.
+
+### Verification
+
+- `test_oh_step_collectives` runs two contexts side by side, one with the
+  sequence of v2.6.0 and one with the sparse exchange, on Level 1 histograms
+  and on Level 3 particles (AoS and SoA), with particles that walk to adjacent
+  regions, jump over regions and are injected, also with non-uniform weights.
+  After every transbound the mode, the helped region, the counts received, the
+  population and load of the regions, the family tree, the schedules and the
+  particle buffers (byte for byte) are equal, and both the sparse and the
+  complete exchange were taken.
+
 ## v2.6.0 - 2026-12-24
 
 ### Changed

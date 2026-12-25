@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="574" viewBox="0 0 860 574" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>PIC の 1 step と OhHelp の受け持ち</title>
+<rect width="860" height="574" fill="#ffffff"/>
+<text x="40" y="28" font-size="14" font-weight="bold" fill="#191919">アプリケーション</text>
+<text x="450" y="28" font-size="14" font-weight="bold" fill="#191919">OhHelp</text>
+<line x1="430" y1="14" x2="430" y2="560" stroke="#dddddd" stroke-width="1"/>
+<rect x="40" y="42" width="370" height="50" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="52" y="71.29" font-size="13" fill="#191919">1. 粒子を動かす</text>
+<rect x="40" y="108" width="370" height="50" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="52" y="129.125" font-size="13" fill="#191919">2. 行き先の領域を求め、粒子に書き、数える</text>
+<text x="52" y="146.025" font-size="11.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_map_particle_to_neighbor</text>
+<rect x="450" y="174" width="370" height="50" rx="4" fill="#f3f3f3" stroke="#8c8c8c" stroke-width="1"/>
+<text x="462" y="195.125" font-size="13" fill="#191919">3. 粒子を送る。偏っていれば分担を組み直す</text>
+<text x="462" y="212.025" font-size="11.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_transbound3</text>
+<rect x="40" y="240" width="370" height="50" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="52" y="269.29" font-size="13" fill="#191919">4. 電流・電荷を primary と secondary の配列に足す</text>
+<rect x="450" y="306" width="370" height="50" rx="4" fill="#f3f3f3" stroke="#8c8c8c" stroke-width="1"/>
+<text x="462" y="327.125" font-size="13" fill="#191919">5. family の中で合計する</text>
+<text x="462" y="344.025" font-size="11.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_reduce_field / allreduce_field</text>
+<rect x="450" y="372" width="370" height="50" rx="4" fill="#f3f3f3" stroke="#8c8c8c" stroke-width="1"/>
+<text x="462" y="393.125" font-size="13" fill="#191919">6. 隣の領域と境界の面を交換する</text>
+<text x="462" y="410.025" font-size="11.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_exchange_borders</text>
+<rect x="40" y="438" width="370" height="50" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="52" y="467.29" font-size="13" fill="#191919">7. 場を解く</text>
+<rect x="450" y="504" width="370" height="50" rx="4" fill="#f3f3f3" stroke="#8c8c8c" stroke-width="1"/>
+<text x="462" y="525.125" font-size="13" fill="#191919">8. 新しい場の境界を交換し、family に配る</text>
+<text x="462" y="542.025" font-size="11.5" font-family="'DejaVu Sans Mono',Menlo,Consolas,'Noto Sans Mono CJK JP',monospace" fill="#5c5c5c">oh_context_exchange_borders / bcast_field</text>
+<polygon points="225.0,108.0 227.9,101.6 222.1,101.6" fill="#5c5c5c"/>
+<polyline points="225,92 225,103.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="635.0,174.0 637.9,167.6 632.1,167.6" fill="#5c5c5c"/>
+<polyline points="410,133 635,133 635,169.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="225.0,240.0 227.9,233.6 222.1,233.6" fill="#5c5c5c"/>
+<polyline points="450,199 225,199 225,235.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="635.0,306.0 637.9,299.6 632.1,299.6" fill="#5c5c5c"/>
+<polyline points="410,265 635,265 635,301.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="635.0,372.0 637.9,365.6 632.1,365.6" fill="#5c5c5c"/>
+<polyline points="635,356 635,367.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="225.0,438.0 227.9,431.6 222.1,431.6" fill="#5c5c5c"/>
+<polyline points="450,397 225,397 225,433.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="635.0,504.0 637.9,497.6 632.1,497.6" fill="#5c5c5c"/>
+<polyline points="410,463 635,463 635,499.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="40.0,67.0 33.6,64.1 33.6,69.9" fill="#5c5c5c"/>
+<polyline points="450,529 18,529 18,67 35.1,67" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="28" y="522" font-size="12" fill="#5c5c5c">次の step へ</text>
+</svg>

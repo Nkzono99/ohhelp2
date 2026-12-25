@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="380" viewBox="0 0 880 380" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>Storage backends</title>
+<rect width="880" height="380" fill="#ffffff"/>
+<rect x="300" y="14" width="280" height="40" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="440" y="38.29" font-size="13" text-anchor="middle" fill="#191919">Application particle arrays</text>
+<rect x="300" y="84" width="280" height="46" rx="4" fill="#f3f3f3" stroke="#8c8c8c" stroke-width="1"/>
+<text x="440" y="111.29" font-size="13" text-anchor="middle" font-weight="bold" fill="#191919">Bound particle store</text>
+<polygon points="440.0,84.0 442.9,77.6 437.1,77.6" fill="#5c5c5c"/>
+<polygon points="440.0,54.0 437.1,60.4 442.9,60.4" fill="#5c5c5c"/>
+<polyline points="440,58.9 440,79.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="20" y="76" width="220" height="62" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="130" y="102.77" font-size="13" text-anchor="middle" fill="#191919">Scheduling and mapping</text>
+<text x="130" y="120.19" font-size="12" text-anchor="middle" fill="#5c5c5c">indices, ranges, counts</text>
+<polygon points="300.0,107.0 293.6,104.1 293.6,109.9" fill="#5c5c5c"/>
+<polyline points="240,107 295.1,107" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="150" y="176" width="280" height="58" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="290" y="200.77" font-size="13" text-anchor="middle" font-weight="bold" fill="#191919">AoS backend</text>
+<text x="290" y="218.19" font-size="12" text-anchor="middle" fill="#5c5c5c">fixed-stride records, particle adapter</text>
+<polygon points="290.0,176.0 292.9,169.6 287.1,169.6" fill="#5c5c5c"/>
+<polyline points="440,130 440,153 290,153 290,171.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="450" y="176" width="280" height="58" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="590" y="200.77" font-size="13" text-anchor="middle" font-weight="bold" fill="#191919">SoA backend</text>
+<text x="590" y="218.19" font-size="12" text-anchor="middle" fill="#5c5c5c">one array per field, schema</text>
+<polygon points="590.0,176.0 592.9,169.6 587.1,169.6" fill="#5c5c5c"/>
+<polyline points="440,130 440,153 590,153 590,171.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="20" y="210" font-size="13" font-weight="bold" fill="#191919">Storage</text>
+<text x="20" y="300" font-size="13" font-weight="bold" fill="#191919">Transport</text>
+<rect x="150" y="272" width="280" height="52" rx="4" fill="#f3f3f3" stroke="#bdbdbd" stroke-width="1"/>
+<text x="290" y="302.29" font-size="13" text-anchor="middle" fill="#191919">MPI datatype of one particle</text>
+<polygon points="290.0,272.0 292.9,265.6 287.1,265.6" fill="#5c5c5c"/>
+<polyline points="290,234 290,267.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="450" y="272" width="200" height="52" rx="4" fill="#f3f3f3" stroke="#bdbdbd" stroke-width="1"/>
+<text x="550" y="293.77" font-size="13" text-anchor="middle" fill="#191919">Level 2/3</text>
+<text x="550" y="311.19" font-size="12" text-anchor="middle" fill="#5c5c5c">packed records</text>
+<rect x="660" y="272" width="200" height="52" rx="4" fill="#f3f3f3" stroke="#bdbdbd" stroke-width="1"/>
+<text x="760" y="293.77" font-size="13" text-anchor="middle" fill="#191919">Level 4p/4s</text>
+<text x="760" y="311.19" font-size="12" text-anchor="middle" fill="#5c5c5c">datatypes over columns</text>
+<polygon points="550.0,272.0 552.9,265.6 547.1,265.6" fill="#5c5c5c"/>
+<polyline points="590,234 590,253 550,253 550,267.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="760.0,272.0 762.9,265.6 757.1,265.6" fill="#5c5c5c"/>
+<polyline points="590,234 590,253 760,253 760,267.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="150" y="344" width="710" height="28" rx="4" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<text x="505" y="362.29" font-size="13" text-anchor="middle" fill="#191919">MPI messages</text>
+<polygon points="290.0,344.0 292.9,337.6 287.1,337.6" fill="#5c5c5c"/>
+<polyline points="290,324 290,339.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="550.0,344.0 552.9,337.6 547.1,337.6" fill="#5c5c5c"/>
+<polyline points="550,324 550,339.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="760.0,344.0 762.9,337.6 757.1,337.6" fill="#5c5c5c"/>
+<polyline points="760,324 760,339.1" fill="none" stroke="#5c5c5c" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

@@ -1,57 +1,84 @@
-# v2 Particle Layout And Weighted Load Fortran
+# 粒子の形と重み（Fortran）
 
 C mirror: [v2-particle-and-weight.md](v2-particle-and-weight.md)
 
-Fortran v2 uses `ohhelp_v2` only:
+粒子の型を OhHelp に伝える **particle adapter** と、領域ごとの**重み**の使い方です。
+項目ごとに別の配列を持つなら、adapter の代わりに [SoA](soa-particles.md) を使います。
+
+## particle adapter
+
+OhHelp は粒子の配列を、一定の間隔で並んだ byte の列として扱います。型の名前や項目は決まっていません。
+どこに何があるかは adapter で伝えます。
+
+![粒子の構造体と adapter の設定。region と species の位置、stride を伝える](../figures/particle-adapter.svg)
+
+図は C の例です。Fortran では、`bind(C)` を付けた型の位置を `oh_particle_field_offset()` で求めます。
 
 ```fortran
 use iso_c_binding
 use ohhelp_v2
-```
 
-For v1 particle layout references, see [`../../v1/`](../../v1/).
-For v2/v1 indexing boundaries, see
-[`../design/index-conventions.md`](../design/index-conventions.md).
-
-## Adapter Handle
-
-Fortran uses opaque handles instead of exposing C structs.
-
-```fortran
+type, bind(C) :: my_particle
+  real(c_double) :: x, y, z, vx, vy, vz
+  integer(c_int) :: region, species
+end type
+type(my_particle), target :: sample
 type(oh_particle_adapter_handle) :: adapter
-integer(c_int) :: ierr
 
-call oh_particle_adapter_create_byte(adapter, stride, ierr)
-call oh_particle_adapter_use_integer_fields(adapter, region_offset, &
-                                            region_size, species_offset, &
-                                            species_size)
-call oh_particle_adapter_use_level3_position_fields(adapter, x_offset, &
-                                                    y_offset, z_offset)
+call oh_particle_adapter_create_byte(adapter, c_sizeof(sample), ierr)
+call oh_particle_adapter_use_integer_fields(adapter, &
+  oh_particle_field_offset(c_loc(sample), c_loc(sample%region)), &
+  c_sizeof(sample%region), &
+  oh_particle_field_offset(c_loc(sample), c_loc(sample%species)), &
+  c_sizeof(sample%species))
 call oh_context_set_particle_adapter(ctx, adapter)
 call oh_particle_adapter_destroy(adapter)
 ```
 
-`oh_context_set_particle_adapter()` and the default `oh_set_particle_adapter()`
-copy the adapter state they need, including the MPI datatype. Destroy the
-Fortran adapter handle after setting it unless the application will reuse that
-handle.
+`oh_context_set_particle_adapter()` と、既定の context に使う `oh_set_particle_adapter()` は、MPI の型も含めて
+adapter の写しを取ります。使い回さないなら、設定した後すぐに adapter を消せます。
 
-Set the particle adapter or particle MPI datatype before binding a particle
-buffer. To change particle layout later, call `oh_context_unbind_particles()`
-first and then bind the replacement layout and buffer together.
+| 項目 | 約束 |
+| --- | --- |
+| `region` | 行き先の領域の番号。0 以上 `N` 未満。数えずに負の値にした粒子は、次の transbound で消える |
+| `species` | 1 から数える。0 から数えているなら `oh_particle_adapter_set_species_base(adapter, 0_c_int)` を呼ぶ |
+| 整数の幅 | `c_sizeof` で渡す。`c_int` でも `c_long_long` でもよい |
 
-Fortran integer-field helpers treat the particle species field as 1-based.
-OhHelp converts it to the internal 0-based species index through the adapter.
-For callback adapters, call `oh_particle_adapter_set_species_base(adapter, 1)`
-if the callback returns 1-based species ids.
-Level 3 position fields do not replace integer-region `map_to_subdomain`
-semantics; use them only when physical coordinates should drive Level 3
-mapping and the integer region field remains the transfer region id.
+species が 1 種類で、型に `species` が無いときは、`oh_particle_adapter_use_single_species_integer_region()` を使います。
 
-## Callback Adapter
+### 座標で行き先を決める（Level 3）
 
-For layouts that cannot be described by offsets, define `bind(C)` callbacks and
-register them as a callback adapter:
+ふつうは、行き先を自分で `region` に書きます。座標の位置を伝えると、OhHelp が転送のときに、座標から行き先を求めます。
+[足した粒子](pic-lifecycle-fortran.md#粒子を足す)も同じです。`nphgram` は、どちらの場合もアプリケーションが数えます。
+
+| 手続き | すること |
+| --- | --- |
+| `oh_particle_adapter_use_level3_subdomain_position_fields()` | 行き先を `region` ではなく座標で決める |
+| `oh_particle_adapter_use_level3_position_fields()` | 行き先の決め方が未設定のときだけ、座標で決める。`oh_particle_adapter_use_integer_fields()` を先に呼んでいれば、`region` のまま |
+| `oh_particle_adapter_use_position_fields()` | 座標の位置を記録するだけで、行き先の決め方は変えない |
+
+行き先を `region` ではなく座標で決める adapter では、`region` を負にしても粒子は消えません。
+粒子を消すときは、数えないことに加えて、座標を計算領域の外の値にします。
+
+```fortran
+! 足した粒子を取り消す: 先に数を戻し、それから座標を外へ
+call oh_context_remove_injected_particle(ctx, copy_ptr)
+call c_f_pointer(copy_ptr, copy)
+copy%x = -1.0e30_c_double
+copy%y = -1.0e30_c_double
+copy%z = -1.0e30_c_double
+```
+
+2.7.1 では、座標を変えずに取り消すと、分担を組み直す step でその粒子が残り、代わりに別の粒子が失われることがあります。
+
+座標は、計算領域全体の中の位置です。単位は格子の幅で、ほかの単位を使うなら [格子の幅](level3-geometry.md#座標の単位) を設定します。
+
+`oh_particle_adapter_use_level3_neighbor_position_fields()` は、隣への行き先を求める callback を登録します。
+2.7.1 の transbound はこの callback を呼ばないので、転送の結果は変わりません。
+
+### callback adapter
+
+位置と幅で書けない形には、`bind(C)` の関数を登録します。関数の interface は `ohhelp_v2` にあります。
 
 ```fortran
 call oh_particle_adapter_set_callbacks(adapter, c_funloc(get_region), &
@@ -59,61 +86,64 @@ call oh_particle_adapter_set_callbacks(adapter, c_funloc(get_region), &
     c_funloc(map_subdomain))
 ```
 
-The callback interfaces are exported by `ohhelp_v2`.
+`get_species` が 1 から数えた番号を返すなら、`oh_particle_adapter_set_species_base(adapter, 1_c_int)` も呼びます。
 
-## custom particle layout の raw init
+### adapter を変えるとき
 
-The raw init bridge lets existing code pass its own particle buffer and
-accounting arrays as `type(c_ptr)` without using v1 modules.
+adapter は、粒子の配列を結び付ける前に設定します。後から変えるときは、`oh_context_unbind_particles()` で外し、
+新しい adapter を設定してから、配列を結び付け直します。
+
+## 結び付ける配列の持ち主
+
+粒子の配列と、粒子の数を入れる配列には、2 つの持ち方があります。
+
+| 指定 | 確保と解放 | 渡し方 |
+| --- | --- | --- |
+| `OH_PARTICLES_BORROWED` | アプリケーション | `target` を付けて確保した配列の `c_loc()` を渡す |
+| `OH_PARTICLES_OWNED` | OhHelp | `c_null_ptr` を渡し、返された pointer を `c_f_pointer()` で配列にする |
+
+どちらでも、中身は transbound が並べ替え、書き換えます。渡した配列は、結び付けを外すか context を消すまで残しておきます。
+
+raw init（`oh2_init_raw()`、`oh3_init_raw()`）に渡す配列も同じです。確保と解放はアプリケーションが行い、
+既定の context を使い終わるまで残しておきます。使い方は [raw init bridge](api-by-level-fortran.md#raw-init-bridge) にあります。
+
+## 足した粒子の型
+
+`oh_context_inject_particle_get()` が返すのは `type(c_ptr)` です。項目を読み書きするには、`c_f_pointer()` で型の付いた
+pointer に直します。
 
 ```fortran
-type(c_ptr) :: pbuf
-pbuf = c_loc(particles(1))
+type(c_ptr) :: copy_ptr
+type(my_particle), pointer :: copy
 
-call oh2_init_raw(sdid_ptr, nspec, maxfrac, nphgram_ptr, totalp_ptr, pbuf, &
-                  pbase_ptr, maxlocalp, mycomm_ptr, nbor_ptr, pcoord_ptr, &
-                  stats, repiter, verbose)
+copy_ptr = oh_context_inject_particle_get(ctx, c_loc(new_particle))
+call c_f_pointer(copy_ptr, copy)
 ```
 
-For Level 3, use `oh3_init_raw()` with the geometry descriptors.
-For context configuration with legacy Fortran Level 3 geometry arrays, use
-`oh_context_configure_level3_legacy()`.
+行き先を変えるときに、前の数を戻さず数え直すと、二重計上になります（[粒子を足す](pic-lifecycle-fortran.md#粒子を足す)）。
 
-## raw init の lifetime / ownership contract
+## 領域の重み
 
-Pointers passed through raw init and bind calls must remain valid until the
-context is unbound or destroyed. With `OH_PARTICLES_BORROWED`, OhHelp borrows
-the particle buffer and mutable accounting state; the application owns
-allocation and lifetime.
+既定では、粒子の数がそろうように分担します。1 粒子の計算時間が領域によって違うときは、領域ごとに重みを付けると、
+「粒子数 × 重み」がそろうようになります。
 
-If OhHelp owns a buffer, use `OH_PARTICLES_OWNED` and treat the returned pointer
-as the active storage.
-
-## Injection
-
-`oh_context_inject_particle_get()` が返す value は `type(c_ptr)` です。
-Typed access is recovered by the application with `c_f_pointer()` if needed.
+![領域 2 の重みを 3 にすると、process 2 の粒子は 120 個から 60 個に減り、粒子数 × 重みが全 process で 180 にそろう](../figures/weighted-load.svg)
 
 ```fortran
-type(c_ptr) :: injected_copy
+real(c_double), allocatable :: weights(:)
 
-injected_copy = oh_context_inject_particle_get(ctx, particle_ptr)
-call oh_context_remove_injected_particle(ctx, injected_copy)
-```
-
-Do not remap a counted injected copy without removing its previous count.
-
-## Weighted Load
-
-```fortran
-real(c_double), target :: weights(nregions)
-
+allocate(weights(oh_context_region_count(ctx)))
+weights = 1.0_c_double
+weights(m+1) = 3.0_c_double        ! 領域 m
 call oh_context_set_region_weights(ctx, weights)
 ```
 
-`size(weights)` must match the number of regions/nodes in the context. Omitting
-the optional `weights` argument resets all region weights to `1.0_c_double`.
-All processes have to set the same weights.
-Call `oh_context_region_count(ctx)` to size downstream arrays. Setting weights
-requires configured region storage, but it does not require Level 3 geometry;
-`oh_context_is_level3_configured(ctx)` is only for geometry-dependent logic.
+- 重みは領域に付きます。手伝う process も、その領域の重みで数えます。
+- `size(weights)` は領域の数と同じにします。
+- 値は 0 より大きい有限の数です。単位は何でもよく、領域の間の比が分担を決めます。
+- **全 process が、同じ transbound の前に、同じ値を渡します。** 違う値を渡すと、process ごとに別の分担を計算してしまいます。
+- `weights` を省くと、すべて `1.0_c_double` に戻ります。
+- `oh_context_configure_particles()` の後なら、いつでも変えられます。次の transbound から効きます。
+
+重みには、領域ごとに測った 1 粒子あたりの計算時間を使います。分担の計算は
+[Weighted Load Balancing](../design/load-balancing.md) にあります。

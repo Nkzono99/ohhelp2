@@ -1,16 +1,8 @@
-# OhHelp v2 Documentation
+# OhHelp v2 の文書
 
-This directory contains documentation for the independent `ohhelp2` v2 line.
+- [`usage/`](usage/README.md): 使い方。仕組み、C と Fortran の組み込み手順、領域と場の設定、粒子の形
+- [`design/`](design/README.md): 設計（英語）。context、particle adapter、負荷分散の作りと約束
+- [`design/index-conventions.md`](design/index-conventions.md): 番号を 0 から数えるもの、1 から数えるもの
+- [`figures/`](figures/): 図。`make_figures.py` が SVG を描きます
 
-For historical OhHelp manuals and v1-derived Markdown, start at
-[`../v1/`](../v1/). v2 documentation focuses on the context API, particle
-adapter contract, and weighted-load behavior.
-
-- [`usage/`](usage/README.md) is the user-facing guide for C and Fortran.
-- [`design/`](design/README.md) is the v2 design specification.
-- [`design/index-conventions.md`](design/index-conventions.md) summarizes
-  zero-based context API indices and v1-style Fortran conversion points.
-
-The supported v2 surface covers Level 1-4. Level 4p/4s are selected with
-`OH_LIB_LEVEL_4P` or `OH_LIB_LEVEL_4S` and are covered by runtime checks for
-default/custom particle layouts and weighted transbound.
+元の OhHelp（v1）の説明書は [`../v1/`](../v1/) にあります。

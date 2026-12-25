@@ -54,17 +54,7 @@ be passed to the current API as if it were a pointer to one particle.
 
 ## Responsibility Boundaries
 
-```mermaid
-flowchart TD
-    A[Application particle arrays] --> B[Bound particle store]
-    B --> C[AoS backend: existing adapter]
-    B --> D[SoA backend: field arrays]
-    E[Region mapping and weighted scheduling] --> F[Indices, ranges, transfer counts]
-    F --> B
-    B --> G[Transport layer]
-    G --> H[AoS: existing particle MPI datatype]
-    G --> I[SoA: packed records or native column MPI slices]
-```
+![Application arrays are bound to one particle store. It has an AoS and a SoA backend. AoS sends one MPI datatype per particle, SoA sends packed records in Level 2/3 and column datatypes in Level 4](../figures/storage-backends.svg)
 
 Particle semantics define region/species access and mapping policy. Storage
 defines how a logical particle is read, moved, or permuted. Transport defines

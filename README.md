@@ -1,127 +1,133 @@
 # ohhelp2
 
-OhHelp v2 is an independent v2 line of the OhHelp dynamic load balancing
-library for MPI particle-in-cell simulations.
+> Lang: **日本語** | [English](README.en.md)
 
-## About OhHelp Library Package
+OhHelp は、MPI の PIC（particle-in-cell）計算で、process ごとの粒子の計算量をそろえるライブラリです。
+領域の切り方は変えずに、粒子の少ない process が、混んだ領域の粒子の一部を引き取ります。
+Nakashima et al. [^nakashima_2009] の方法で、物体の周りや磁気圏のように粒子が偏り、時間とともに変わるプラズマの計算に使われています。
 
-OhHelp library is a dynamic load balancing and scalability library that supports massively parallel particle-in-cell simulations using MPI.
-Each process handles the particle calculations within the partitioned area while taking on some of the particles handled by other processes so that the overall load is balanced.
-Developed by Nakashima et al. [^nakashima_2019] and used mainly in the field of plasma particle simulation, it has been shown to be effective for models such as plasma-satellite interaction and magnetospheric plasma, where the number of particles is time-varying and non-uniform.
+![4 × 4 領域の粒子の偏りと、process ごとの粒子数。領域 5 に 420 粒子が集まる。OhHelp が分担した後は、どの process も 100 粒子になる](doc/v2/figures/overview.svg)
 
-This repository is no longer a compatibility-preserving fork of the v1 package.
-The v2 line intentionally changes APIs and implementation boundaries where that
-is useful for cleaner context handling, external particle layouts, and weighted
-load balancing.
+*棒グラフは、[`balance_example.c`](doc/v2/figures/balance_example.c) を 16 process で動かした結果です。*
 
-AoS remains the default particle storage backend. Native SoA supports
-heap-owned Level 2/3 contexts and the Level 4p/4s default-context bridge, with
-borrowed or owned columns, indexed mapping, sorting, boundary exchange, and
-weighted primary/secondary transfers in C and Fortran.
+この repository は、OhHelp を独立に発展させた v2 です。v1 の API との互換性は保っていません。
 
-The current v2 line supports Level 1-4. Level 4p/4s are available through the
-Level 4 C/Fortran API with the v2 particle adapter and weighted-load
-scheduling support.
+## できること
 
-Fortran v2 users should use the `ohhelp_v2` module for the Level 1-3 context
-facade, opaque particle adapter handles, and raw init bridge. Arbitrary
-Fortran particle layouts can use `oh2_init_raw()` / `oh3_init_raw()` with
-`c_loc()` and a registered particle adapter.
+- **自分の粒子の形のまま使えます。** 粒子ごとの構造体（AoS）でも、項目ごとの配列（SoA）でも構いません。
+- **領域ごとに重みを付けられます。** 1 粒子の計算時間が違う領域があっても、計算量がそろいます。
+- **context が独立しています。** 1 つの program で複数の計算を動かせます。
+- **任せる範囲を 4 段階から選べます。** 分担を決めるだけ（Level 1）、粒子の転送まで（Level 2）、座標から領域を求めることと
+  場の通信まで（Level 3）、格子点ごとの並べ替えまで（Level 4p / 4s）。
+- **C と Fortran から使えます。** Fortran の module は `ohhelp_v2` です。v1 の初期化の引数を持つプログラムには、
+  `oh2_init_raw()` / `oh3_init_raw()` があります。
 
-C and Fortran both have runtime-covered non-default context paths for Level 1-3.
-The Docker smoke tests create two heap-owned contexts on the same communicator,
-configure Level 3 geometry, bind independent particle/accounting state, and call
-`oh_context_transbound1/2/3` through C and `ohhelp_v2`.
+## 導入
 
-## Install
-``` toml
+[fpm](https://fpm.fortran-lang.org/) の `fpm.toml` に書き足します。
+
+```toml
 [dependencies]
-ohhelp2 = { git = "https://github.com/Nkzono99/ohhelp2" }
+ohhelp2 = { git = "https://github.com/Nkzono99/ohhelp2", tag = "v2.7.1" }
 ```
 
-## Usage documentation
+MPI の compiler wrapper を指定して build します。
 
-- [OhHelp v2 Usage Guide](doc/v2/usage/README.md)
-- [OhHelp v2 Design Guide](doc/v2/design/README.md)
-- [SoA particle storage (C/Fortran Levels 2–4)](doc/v2/usage/soa-particles.md)
-- [AoS/SoA particle storage backend design](doc/v2/design/particle-storage-backends.md)
-- PIC integration lifecycle: [C](doc/v2/usage/pic-lifecycle.md), [Fortran](doc/v2/usage/pic-lifecycle-fortran.md)
-- API by OhHelp level: [C](doc/v2/usage/api-by-level.md), [Fortran](doc/v2/usage/api-by-level-fortran.md)
-- v2 particle layout and weighted load: [C](doc/v2/usage/v2-particle-and-weight.md), [Fortran](doc/v2/usage/v2-particle-and-weight-fortran.md)
+```sh
+fpm build --compiler mpifort --c-compiler mpicc
+```
 
-## Development checks
+fpm を使わないときは、source をそのまま compile します。`oh_v2.F90` は Fortran から使うときだけ要ります。
 
-Run the standard local gate from the repository root:
+```sh
+mpicc -c -Iinclude src/c/*.c
+mpifort -c -Iinclude src/fortran/oh_v2.F90
+ar rcs libohhelp2.a *.o
+```
+
+次の macro は、library と、それを使うプログラムの両方に同じものを渡します。
+
+| macro | 意味 |
+| --- | --- |
+| `-DOH_DIMENSION=2` | 空間の次元（1〜3、既定は 3） |
+| `-DOH_LIB_LEVEL_4P` / `-DOH_LIB_LEVEL_4S` | Level 4p / 4s を使う |
+
+## 文書
+
+はじめての人は、上から順に読んでください。
+
+| 頁 | 内容 |
+| --- | --- |
+| [OhHelp の仕組み](doc/v2/usage/concepts.md) | process が持つもの、だれがどこを手伝うか、1 step の流れ |
+| PIC への組み込み（[C](doc/v2/usage/pic-lifecycle.md)、[Fortran](doc/v2/usage/pic-lifecycle-fortran.md)） | 呼ぶ順番と、止まったときに見るところ |
+| [領域と場の設定](doc/v2/usage/level3-geometry.md) | 領域の分け方、境界、場の配列と通信の指定 |
+| Level の選び方と API（[C](doc/v2/usage/api-by-level.md)、[Fortran](doc/v2/usage/api-by-level-fortran.md)） | 任せる範囲と関数の一覧 |
+| 粒子の形と重み（[C](doc/v2/usage/v2-particle-and-weight.md)、[Fortran](doc/v2/usage/v2-particle-and-weight-fortran.md)） | particle adapter、領域の重み |
+| [SoA で粒子を持つ](doc/v2/usage/soa-particles.md) | 項目ごとの配列で持つとき |
+| [設計](doc/v2/design/README.md)（英語） | 内部の作りと約束 |
+| [v1 の説明書](doc/v1/) | 元の OhHelp の資料 |
+
+## 開発時の検査
+
+repository の一番上で、標準の検査を動かします。
 
 ```sh
 bash scripts/test.sh
 ```
 
-This gate expects MPI C, Fortran, and C++ compiler wrappers (`mpicc` or
-`MPICC`, `mpifort` or `MPIFC`, `mpic++` or `MPICXX`), `mpirun` or `MPIRUN`,
-`fpm`, and `timeout`. MPI test timeout defaults to `60s` and can be overridden
-with `TEST_TIMEOUT`. The fpm gate is a package build check; runtime coverage
-comes from `scripts/docker-build-test.sh`. Set `OH_CHECK_FPM=0` only for local
-environments that do not have fpm installed.
-If OpenMPI reports too few slots in a constrained CI runner, set
-`MPIRUN_FLAGS=--oversubscribe`.
+| 要るもの | 環境変数 |
+| --- | --- |
+| MPI の compiler wrapper | `MPICC`（既定 `mpicc`）、`MPIFC`（`mpifort`）、`MPICXX`（`mpic++`） |
+| MPI の実行 command | `MPIRUN`（`mpirun`）、`MPIRUN_FLAGS`（slot が足りないと言われたら `--oversubscribe`） |
+| fpm | 無い環境だけ `OH_CHECK_FPM=0` で省く |
+| `timeout` | `TEST_TIMEOUT`（1 つの test の上限、既定 `60s`） |
 
-Fortran and C coverage can be collected for the hand-wired MPI runtime suite
-when the MPI compiler wrappers are backed by GCC/GFortran:
+fpm の検査は package の build だけです。実行の test は `scripts/docker-build-test.sh` が行います（名前に反して Docker は使いません）。
+
+### coverage
+
+C と Fortran の coverage は、GCC / GFortran を使う MPI の wrapper で測ります。
 
 ```sh
 bash scripts/coverage.sh
 ```
 
-The coverage script runs:
+中では `COVERAGE=1 bash scripts/docker-build-test.sh` を動かし、`gcovr` の報告を 2 つ作ります。
 
-```sh
-COVERAGE=1 bash scripts/docker-build-test.sh
-```
+| 報告 | 範囲 |
+| --- | --- |
+| `build/coverage/full/` | v1 から引き継いだ部分を含む `src/` と `include/` の全体 |
+| `build/coverage/index.html`、`coverage.xml` | v2 で書き直した部分。context、particle adapter、負荷分散の補助、Fortran の v2 module。行 coverage 85% 以上を合格とする |
 
-and then writes two `gcovr` reports. `build/coverage/full/` is the
-legacy-inclusive source report across `src/` and `include/`. The default
-85% line coverage gate applies to the v2 modernization surface in
-`build/coverage/coverage.xml` and `build/coverage/index.html`: context
-objects, particle adapter support, load balancing helpers, and the Fortran v2
-facade. Override the gate with `COVERAGE_MIN_LINE` only when intentionally
-measuring a different threshold. MPI ranks and expected-failure cases can make
-coverage counters noisy, and non-GNU compiler stacks such as NVIDIA HPC SDK or
-Intel require their own coverage tooling or a GCC-backed MPI module. If an MPI
-wrapper does not support OpenMPI-style `-showme:compile`, set
-`FC_MPI_COMPILE_FLAGS` to the Fortran MPI module include flags for that
-compiler.
+合格の値は `COVERAGE_MIN_LINE` で変えられます。wrapper が OpenMPI の `-showme:compile` に対応していないときは、
+`FC_MPI_COMPILE_FLAGS` に Fortran の MPI module の include の指定を渡します。
 
-Historical v1 Markdown is generated from PDFs with Python 3.10 or newer. Check
-reproducibility separately after installing `requirements-doc.txt`:
+### v1 の Markdown と図
 
-```sh
-bash scripts/check-v1-markdown.sh
-```
-
-If the default `python3` is older, pass a newer interpreter explicitly:
+`doc/v1/markdown/` は PDF から作ります。作り直しても同じになるかは、Python 3.10 以上に `requirements-doc.txt` を入れて確かめます。
 
 ```sh
 PYTHON=python3.11 bash scripts/check-v1-markdown.sh
 ```
 
-## License notice
+`doc/v2/figures/` の SVG は script が描きます。図を直すときは script を直して作り直します。
 
-This repository contains code derived from the original OhHelp software.
-Some original source files include a non-commercial-use notice.
+```sh
+python3 doc/v2/figures/make_figures.py           # 作り直す
+python3 doc/v2/figures/make_figures.py --check   # SVG が script と合っているか
+```
 
-Repository-level license information is summarized in [LICENSE.md](LICENSE.md).
-The original OhHelp notice is reproduced in
-[`LICENSES/OhHelp-NonCommercial.txt`](LICENSES/OhHelp-NonCommercial.txt), and
-the MIT text for contributions by Jin Nakazono is reproduced in
-[`LICENSES/MIT.txt`](LICENSES/MIT.txt).
+## License
 
-The MIT License applies only to files or portions explicitly authored by Jin
-Nakazono, unless otherwise stated. It does not override the license terms of
-the original OhHelp code.
+元の OhHelp に由来する code を含み、その一部の file には非商用に限る条件が付いています。全体のまとめは
+[LICENSE.md](LICENSE.md) にあります。
 
-Commercial use of the repository as a whole has not been confirmed.
-Please contact the relevant rights holders before any commercial use.
+- 元の OhHelp の条件: [`LICENSES/OhHelp-NonCommercial.txt`](LICENSES/OhHelp-NonCommercial.txt)
+- Jin Nakazono が書いた部分の MIT License: [`LICENSES/MIT.txt`](LICENSES/MIT.txt)
 
-## References
-[^nakashima_2019]: Nakashima, Hiroshi, Yohei Miyake, Hideyuki Usui, and Yoshiharu Omura. 2009. “OhHelp: A Scalable Domain-Decomposing Dynamic Load Balancing for Particle-in-Cell Simulations.” In Proceedings of the 23rd International Conference on Supercomputing, 2009, Yorktown Heights, NY, USA, June 8-12, 2009, 90–99. unknown.
+MIT License は、特に断りのない限り Jin Nakazono が書いた file と部分だけに適用され、元の OhHelp の条件を置き換えません。
+repository 全体の商用利用の可否は確認できていません。商用で使う前に、権利者に問い合わせてください。
+
+## 文献
+
+[^nakashima_2009]: Nakashima, H., Y. Miyake, H. Usui, and Y. Omura (2009), OhHelp: A Scalable Domain-Decomposing Dynamic Load Balancing for Particle-in-Cell Simulations, *Proceedings of the 23rd International Conference on Supercomputing (ICS '09)*, 90–99, [doi:10.1145/1542275.1542293](https://doi.org/10.1145/1542275.1542293).

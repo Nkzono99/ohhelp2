@@ -1,62 +1,43 @@
-# OhHelp v2 Usage Guide
+# OhHelp v2 の使い方
 
-この guide は、OhHelp v2 を PIC code に組み込むための利用者向け文書です。
-v1 の PDF 由来資料は [`../../v1/`](../../v1/) に分離しています。v2 では
-context API、particle adapter、weighted load を主役として説明します。
-
-Fortran からも Level 1-4 は利用対象です。v2 の Fortran 利用では
-`ohhelp_v2` module だけを使います。v1 style API は
-[`../../v1/`](../../v1/) を入口に参照してください。
+PIC のプログラムに OhHelp を組み込む人のための文書です。
 
 ## 読む順番
 
-1. PIC integration lifecycle
+1. [OhHelp の仕組み](concepts.md): 何を分担し、1 step の中でいつ何をするか
+2. PIC への組み込み: 呼ぶ関数を順番に
    - [C](pic-lifecycle.md)
    - [Fortran](pic-lifecycle-fortran.md)
-2. API by OhHelp level
-   - [C](api-by-level.md)
-   - [Fortran](api-by-level-fortran.md)
-3. v2 particle layout and weighted load
-   - [C](v2-particle-and-weight.md)
-   - [Fortran](v2-particle-and-weight-fortran.md)
-4. [Native SoA particle storage (C/Fortran Levels 2–4)](soa-particles.md)
+3. [領域と場の設定](level3-geometry.md): 領域の分け方、境界、場の配列と通信の指定（C / Fortran）
 
-Fortran migration code should also read
-[`../design/index-conventions.md`](../design/index-conventions.md). The v2
-context API uses zero-based field and border type ids even when called through
-`ohhelp_v2`.
+## 必要になったら
 
-`sample/v2_context_level2_custom_particle.c` と
-`sample/v2_context_level2_custom_particle.F90` は v2 heap context と custom
-particle adapter の run-check 対象です。`sample/sample.F90` は legacy
-Fortran compile-check 対象です。任意の Fortran 粒子 layout は
-`ohhelp_v2` の adapter handle と raw init bridge で扱います。raw init
-bridge には `oh2_init_raw()` / `oh3_init_raw()` があります。
+| 知りたいこと | 頁 |
+| --- | --- |
+| どこまで OhHelp に任せるか、関数の一覧 | Level の選び方と API（[C](api-by-level.md)、[Fortran](api-by-level-fortran.md)） |
+| 自分の粒子の構造体を使う、領域ごとに重みを付ける | 粒子の形と重み（[C](v2-particle-and-weight.md)、[Fortran](v2-particle-and-weight-fortran.md)） |
+| 粒子を項目ごとの配列で持つ | [SoA で粒子を持つ](soa-particles.md) |
+| 番号を 0 と 1 のどちらから数えるか | [添字の約束](../design/index-conventions.md) |
+| エラーで止まった | [止まったとき](pic-lifecycle.md#止まったとき)、[領域と場で間違えやすいところ](level3-geometry.md#間違えやすいところ) |
 
-## C / Fortran Mirror 構成
+## 使える範囲
 
-各 usage page は C 版と Fortran 版を mirror します。C 版は
-`oh_context *` と `oh_particle_adapter` を直接使います。Fortran 版は
-`type(oh_context_handle)` と `type(oh_particle_adapter_handle)` を使い、
-`use iso_c_binding` と `use ohhelp_v2` のみを前提にします。
-
-## 現在の実装ステータス
-
-| 項目 | C | Fortran |
+| 項目 | C | Fortran（`ohhelp_v2` module） |
 | --- | --- | --- |
-| Level 1-3 context transbound | supported | `ohhelp_v2` から supported |
-| Level 3 geometry / field facade | supported | `ohhelp_v2` から supported |
-| region weight | supported | `ohhelp_v2` から supported |
-| custom AoS particle adapter | supported | `ohhelp_v2` から supported |
-| native SoA storage | heap-context Level 2/3、default-context Level 4 | `ohhelp_v2` の Level 2–4 |
-| 任意 layout の粒子配列を init に渡す経路 | supported | `oh2_init_raw()` / `oh3_init_raw()` |
-| Level 4p/4s | supported | Level 4 module から supported |
+| Level 1〜3（context） | ○ | ○ |
+| 領域ごとの重み | ○ | ○ |
+| 自由な形の粒子（AoS） | ○ | ○ |
+| SoA | Level 2・3 の context、Level 4 | Level 2・3 の context、Level 4 |
+| v1 の初期化の引数をそのまま使う | `oh2_init()` / `oh3_init()` | `oh2_init_raw()` / `oh3_init_raw()` |
+| Level 4p / 4s | ○ | ○（module `ohhelp4p` / `ohhelp4s`） |
 
-## v2 の対象範囲
+Fortran からも Level 1-4 は利用対象です。任意の Fortran 粒子 layout は、adapter か SoA で扱えます。
 
-v2 は Level 1-4 を利用可能な範囲として扱います。通常の PIC 利用では
-Level 3 を標準選択とし、packed-grid 粒子管理まで OhHelp に任せたい場合は
-Level 4p/4s、粒子転送だけを任せたい場合は Level 2、既存の粒子通信を
-維持したい場合は Level 1 を選びます。
+## 動く例
 
-設計上の詳細は [`../design/`](../design/README.md) にまとめています。
+| file | 内容 |
+| --- | --- |
+| [`sample/v2_context_level2_custom_particle.c`](../../../sample/v2_context_level2_custom_particle.c)、[`.F90`](../../../sample/v2_context_level2_custom_particle.F90) | v2 heap context と custom particle adapter の最小の例（Level 2） |
+| [`figures/balance_example.c`](../figures/balance_example.c) | 仕組みの頁の図の数値を出した例（Level 1） |
+
+`sample/sample.F90` は legacy（v1）の書き方の例で、compile だけを確かめています。

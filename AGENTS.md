@@ -43,8 +43,13 @@ Changes keep these contracts:
 - `bash scripts/test.sh` is the standard gate and what CI runs:
   `git diff --check`, the particle contract audit, an fpm package build, then
   `scripts/docker-build-test.sh`. Environment variables and the coverage gate
-  (`scripts/coverage.sh`, GCC-backed wrappers only) are in README
-  "Development checks".
+  (`scripts/coverage.sh`, GCC-backed wrappers only) are in `README.en.md`
+  "Development checks" (`README.md` 「開発時の検査」).
+- `doc/v2/usage/` and `README.md` are in Japanese, `doc/v2/design/` and
+  `README.en.md` in English. The audit looks for exact sentences in them; when
+  one is reworded, change the audit in the same commit.
+- The SVG files in `doc/v2/figures/` are written by `make_figures.py` there.
+  Edit the script, run it, and check with `make_figures.py --check`.
 - `scripts/docker-build-test.sh` does not use Docker; the name is historical.
   It compiles the library and every test with the MPI compiler wrappers into
   `build/docker/` and runs them with `mpirun` on 1 to 8 ranks. It takes no

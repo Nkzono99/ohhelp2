@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" font-family="'Noto Sans CJK JP','Noto Sans JP','Hiragino Sans','Yu Gothic UI',Meiryo,sans-serif">
+<title>重みを付けたときの負荷</title>
+<rect width="900" height="330" fill="#ffffff"/>
+<text x="20" y="28" font-size="13" fill="#191919">4 領域に 120 粒子ずつ。領域 2 だけ 1 粒子の計算が 3 倍かかる（重み 1, 1, 3, 1）</text>
+<text x="20" y="62" font-size="14" font-weight="bold" fill="#191919">重みなし: 粒子数はそろう</text>
+<line x1="70" y1="284" x2="350" y2="284" stroke="#bdbdbd" stroke-width="1"/>
+<text x="64" y="288" font-size="11" text-anchor="end" fill="#5c5c5c">0</text>
+<line x1="70" y1="221.6" x2="350" y2="221.6" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="225.6" font-size="11" text-anchor="end" fill="#5c5c5c">120</text>
+<line x1="70" y1="159.2" x2="350" y2="159.2" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="163.2" font-size="11" text-anchor="end" fill="#5c5c5c">240</text>
+<line x1="70" y1="96.8" x2="350" y2="96.8" stroke="#e6e6e6" stroke-width="1"/>
+<text x="64" y="100.8" font-size="11" text-anchor="end" fill="#5c5c5c">360</text>
+<rect x="93" y="221.6" width="24" height="62.4" fill="#257de0" stroke="none" stroke-width="1"/>
+<text x="105" y="214.6" font-size="12.5" text-anchor="middle" fill="#191919">120</text>
+<text x="105" y="300" font-size="11.5" text-anchor="middle" fill="#5c5c5c">process 0</text>
+<text x="105" y="318" font-size="11.5" text-anchor="middle" fill="#5c5c5c">120</text>
+<rect x="163" y="221.6" width="24" height="62.4" fill="#257de0" stroke="none" stroke-width="1"/>
+<text x="175" y="214.6" font-size="12.5" text-anchor="middle" fill="#191919">120</text>
+<text x="175" y="300" font-size="11.5" text-anchor="middle" fill="#5c5c5c">process 1</text>
+<text x="175" y="318" font-size="11.5" text-anchor="middle" fill="#5c5c5c">120</text>
+<rect x="233" y="96.8" width="24" height="187.2" fill="#257de0" stroke="none" stroke-width="1"/>
+<text x="245" y="89.8" font-size="12.5" text-anchor="middle" fill="#191919">360</text>
+<text x="245" y="300" font-size="11.5" text-anchor="middle" fill="#5c5c5c">process 2</text>
+<text x="245" y="318" font-size="11.5" text-anchor="middle" fill="#5c5c5c">120</text>
+<rect x="303" y="221.6" width="24" height="62.4" fill="#257de0" stroke="none" stroke-width="1"/>
+<text x="315" y="214.6" font-size="12.5" text-anchor="middle" fill="#191919">120</text>
+<text x="315" y="300" font-size="11.5" text-anchor="middle" fill="#5c5c5c">process 3</text>
+<text x="315" y="318" font-size="11.5" text-anchor="middle" fill="#5c5c5c">120</text>
+<text x="358" y="318" font-size="11.5" fill="#5c5c5c">粒子数</text>
+<text x="440" y="62" font-size="14" font-weight="bold" fill="#191919">重みあり: 粒子数 × 重みがそろう</text>
+<line x1="490" y1="284" x2="770" y2="284" stroke="#bdbdbd" stroke-width="1"/>
+<text x="484" y="288" font-size="11" text-anchor="end" fill="#5c5c5c">0</text>
+<line x1="490" y1="221.6" x2="770" y2="221.6" stroke="#e6e6e6" stroke-width="1"/>
+<text x="484" y="225.6" font-size="11" text-anchor="end" fill="#5c5c5c">120</text>
+<line x1="490" y1="159.2" x2="770" y2="159.2" stroke="#e6e6e6" stroke-width="1"/>
+<text x="484" y="163.2" font-size="11" text-anchor="end" fill="#5c5c5c">240</text>
+<line x1="490" y1="96.8" x2="770" y2="96.8" stroke="#e6e6e6" stroke-width="1"/>
+<text x="484" y="100.8" font-size="11" text-anchor="end" fill="#5c5c5c">360</text>
+<rect x="513" y="221.6" width="24" height="62.4" fill="#257de0" stroke="none" stroke-width="1"/>
+<rect x="513" y="190.4" width="24" height="29.2" fill="#f47230" stroke="none" stroke-width="1"/>
+<text x="525" y="183.4" font-size="12.5" text-anchor="middle" fill="#191919">180</text>
+<text x="525" y="300" font-size="11.5" text-anchor="middle" fill="#5c5c5c">process 0</text>
+<text x="525" y="318" font-size="11.5" text-anchor="middle" fill="#5c5c5c">120 + 20</text>
+<rect x="583" y="221.6" width="24" height="62.4" fill="#257de0" stroke="none" stroke-width="1"/>
+<rect x="583" y="190.4" width="24" height="29.2" fill="#f47230" stroke="none" stroke-width="1"/>
+<text x="595" y="183.4" font-size="12.5" text-anchor="middle" fill="#191919">180</text>
+<text x="595" y="300" font-size="11.5" text-anchor="middle" fill="#5c5c5c">process 1</text>
+<text x="595" y="318" font-size="11.5" text-anchor="middle" fill="#5c5c5c">120 + 20</text>
+<rect x="653" y="190.4" width="24" height="93.6" fill="#257de0" stroke="none" stroke-width="1"/>
+<text x="665" y="183.4" font-size="12.5" text-anchor="middle" fill="#191919">180</text>
+<text x="665" y="300" font-size="11.5" text-anchor="middle" fill="#5c5c5c">process 2</text>
+<text x="665" y="318" font-size="11.5" text-anchor="middle" fill="#5c5c5c">60</text>
+<rect x="723" y="221.6" width="24" height="62.4" fill="#257de0" stroke="none" stroke-width="1"/>
+<rect x="723" y="190.4" width="24" height="29.2" fill="#f47230" stroke="none" stroke-width="1"/>
+<text x="735" y="183.4" font-size="12.5" text-anchor="middle" fill="#191919">180</text>
+<text x="735" y="300" font-size="11.5" text-anchor="middle" fill="#5c5c5c">process 3</text>
+<text x="735" y="318" font-size="11.5" text-anchor="middle" fill="#5c5c5c">120 + 20</text>
+<text x="778" y="318" font-size="11.5" fill="#5c5c5c">粒子数</text>
+<text x="20" y="82" font-size="11.5" fill="#5c5c5c">計算の量（粒子数 × 重み）</text>
+<rect x="600" y="18" width="11" height="11" rx="2" fill="#257de0" stroke="none" stroke-width="1"/>
+<text x="617" y="28" font-size="12" fill="#5c5c5c">自分の領域</text>
+<rect x="710" y="18" width="11" height="11" rx="2" fill="#f47230" stroke="none" stroke-width="1"/>
+<text x="727" y="28" font-size="12" fill="#5c5c5c">手伝う領域（領域 2）</text>
+</svg>

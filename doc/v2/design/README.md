@@ -1,5 +1,8 @@
 # OhHelp v2 Design
 
+For how to use the library, start with the [usage guide](../usage/README.md)
+(in Japanese).
+
 This directory describes the supported v2 design. It is not a refactor log.
 Historical v1 material lives under [`../../v1/`](../../v1/); v2 pages link to
 v1 only when a migration boundary matters.

@@ -92,6 +92,10 @@ struct oh_state {
   int *send_buffer_disps;
   int *recv_buffer_disps;
   int n_of_injections;
+  unsigned char *removed_injections;    /* [removed_injections_size]: 1 for the
+                                           injected particles taken back */
+  int removed_injections_size;
+  int n_of_removed_injections;
   int spec_base;
   MPI_Datatype particle_mpi_type;
   MPI_Datatype histogram_type;

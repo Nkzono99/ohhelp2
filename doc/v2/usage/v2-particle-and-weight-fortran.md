@@ -58,18 +58,16 @@ species が 1 種類で、型に `species` が無いときは、`oh_particle_ada
 | `oh_particle_adapter_use_position_fields()` | 座標の位置を記録するだけで、行き先の決め方は変えない |
 
 行き先を `region` ではなく座標で決める adapter では、`region` を負にしても粒子は消えません。
-粒子を消すときは、数えないことに加えて、座標を計算領域の外の値にします。
+手元の粒子を消すときは、数えないことに加えて、座標を計算領域の外の値にします。
 
 ```fortran
-! 足した粒子を取り消す: 先に数を戻し、それから座標を外へ
-call oh_context_remove_injected_particle(ctx, copy_ptr)
-call c_f_pointer(copy_ptr, copy)
-copy%x = -1.0e30_c_double
-copy%y = -1.0e30_c_double
-copy%z = -1.0e30_c_double
+particles(i)%x = -1.0e30_c_double
+particles(i)%y = -1.0e30_c_double
+particles(i)%z = -1.0e30_c_double
 ```
 
-2.7.1 では、座標を変えずに取り消すと、分担を組み直す step でその粒子が残り、代わりに別の粒子が失われることがあります。
+足した粒子は `oh_context_remove_injected_particle()` だけで消えます。v2.7.1 までは、この後に写しの座標も外へ出してください。
+そのままだと、分担を組み直す step でその粒子が残り、代わりに別の粒子が失われることがあります。
 
 座標は、計算領域全体の中の位置です。単位は格子の幅で、ほかの単位を使うなら [格子の幅](level3-geometry.md#座標の単位) を設定します。
 

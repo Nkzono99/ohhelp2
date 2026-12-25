@@ -21,6 +21,11 @@
 static int state_local_subdomain(struct oh_state *state, int index, int ps);
 static int state_local_species(struct oh_state *state, int index);
 static int state_local_injected_destination(struct oh_state *state, int index);
+static int state_injection_is_removed(struct oh_state *state, int index);
+static void state_set_injection_removed(struct oh_state *state, int index,
+                                        int removed);
+static void state_clear_removed_injections(struct oh_state *state);
+static void check_transbound_capacity(struct oh_state *state, dint count);
 static int state_injected_side(struct oh_state *state, int region);
 static int injected_side(int region, int primary, int secondary,
                          const int *beside_primary, const int *beside_secondary);
@@ -580,6 +585,7 @@ finish_transbound2_state(struct oh_state *state, int ret) {
   state->total_parts = tp;
   *state->total_local_particles = tp;
   state->n_of_injections = 0;
+  state_clear_removed_injections(state);
   state->curr_mode = ret;
   if (oh_context_is_default_state(state)) {
     totalParts = tp;
@@ -730,7 +736,7 @@ move_to_sendbuf_primary_state(struct oh_state *state, int secondary,
     total_particles_next[s] = t;                /* TotalPNext[0][s] */
     total_particles_next[ns+s] = 0;             /* TotalPNext[1][s] */
   }
-  oh_soa_check_capacity(state, state->total_particles_global[me]);
+  check_transbound_capacity(state, state->total_particles_global[me]);
   set_sendbuf_disps_state(state, secondary, -1);
   if (state->n_of_injections)  move_injected_to_sendbuf(state);
 
@@ -807,7 +813,7 @@ move_to_sendbuf_secondary_state(struct oh_state *state, int secondary,
     }
     pnext[ps] = npnext;
   }
-  oh_soa_check_capacity(state, (long long)pnext[0] + pnext[1]);
+  check_transbound_capacity(state, (dint)pnext[0] + pnext[1]);
   set_sendbuf_disps_state(state, secondary, sec);
   if (state->n_of_injections)  move_injected_to_sendbuf(state);
 
@@ -851,6 +857,20 @@ move_to_sendbuf_secondary_state(struct oh_state *state, int secondary,
   state->primary_parts = pnext[0];
   if (oh_context_is_default_state(state)) primaryParts = pnext[0];
   *state->secondary_base = pnext[0];
+}
+/* The schedule balances the load and does not always respect the buffer size: a
+   process with light regions can get more particles than the average. Called
+   before the first particle moves, so that nothing is written past the end. */
+static void
+check_transbound_capacity(struct oh_state *state, dint count) {
+  oh_soa_check_capacity(state, count);
+  if (count<0 || count>state->n_of_local_particles_limit)
+    local_errstop("transbound: local particle buffer overflow on rank %d: "
+                  "%lld particles after the transbound, limit=%d, nspec=%d, "
+                  "adapter=%s",
+                  state->my_rank, (long long)count,
+                  state->n_of_local_particles_limit, state->n_of_species,
+                  state->use_custom_particle_adapter ? "custom" : "default");
 }
 void
 set_sendbuf_disps_state(struct oh_state *state, int secondary, int parent) {
@@ -1520,6 +1540,7 @@ oh2_inject_particle_state(struct oh_state *state, void *part) {
     nOfInjections = state->n_of_injections;
   copy = state_particle_at(state, state->particles, (int)inj);
   state_copy_particle(state, copy, part);
+  state_set_injection_removed(state, (int)inj, 0);
   state_update_injected_particle_count(state, copy, 1);
   return copy;
 }
@@ -1573,6 +1594,7 @@ oh2_remap_injected_particle_state(struct oh_state *state, void *part) {
     local_errstop("particles cannot be injected when S_particle does not "
                   "have 'spec' element and you have two or more species");
 #endif
+  state_set_injection_removed(state, pidx, 0);
   state_update_injected_particle_count(state, part, 1);
 }
 void
@@ -1600,8 +1622,52 @@ oh2_remove_injected_particle_state(struct oh_state *state, void *part) {
     local_errstop("particles cannot be injected when S_particle does not "
                   "have 'spec' element and you have two or more species");
 #endif
+  if (state_injection_is_removed(state, pidx))  return;
   state_update_injected_particle_count(state, part, -1);
   state_mark_particle_removed(state, part, 0);
+  state_set_injection_removed(state, pidx, 1);
+}
+/* A removed particle stays in the injection area until the next transbound. Its
+   region field says -1, but an adapter that maps by the position does not read
+   the field, and the field of a particle that was not removed can hold anything
+   then. So the removal is recorded by the slot. A region that is not negative
+   shows that Level 4 has mapped (and counted) the particle again. */
+static int
+state_injection_is_removed(struct oh_state *state, int index) {
+  int slot=index-state->total_parts;
+
+  return(state->n_of_removed_injections && slot>=0 &&
+         slot<state->removed_injections_size &&
+         state->removed_injections[slot] &&
+         state_particle_region(state,
+                               state_particle_at(state, state->particles,
+                                                 index), 0)<0);
+}
+static void
+state_set_injection_removed(struct oh_state *state, int index, int removed) {
+  int slot=index-state->total_parts, size=state->removed_injections_size;
+
+  if (slot>=size) {
+    unsigned char *flags;
+    dint grown=2*(dint)size;
+    if (!removed)  return;
+    if (grown<(dint)slot+1)  grown = (dint)slot+1;
+    if (grown<64)  grown = 64;
+    if (grown>INT_MAX)  grown = INT_MAX;
+    flags = (unsigned char*)realloc(state->removed_injections, (size_t)grown);
+    if (!flags)  local_errstop("out of memory for removed injected particles");
+    memset(flags+size, 0, (size_t)(grown-size));
+    state->removed_injections = flags;
+    state->removed_injections_size = (int)grown;
+  }
+  state->n_of_removed_injections += removed-state->removed_injections[slot];
+  state->removed_injections[slot] = (unsigned char)removed;
+}
+static void
+state_clear_removed_injections(struct oh_state *state) {
+  if (!state->n_of_removed_injections)  return;
+  memset(state->removed_injections, 0, (size_t)state->removed_injections_size);
+  state->n_of_removed_injections = 0;
 }
 static void
 state_update_injected_particle_count(struct oh_state *state, void *part,
@@ -1916,6 +1982,7 @@ finalize_injected_particles_state(struct oh_state *state) {
   for (i=0; i<nclass; i++) state->injected_particles[i] = 0;
   state->total_parts = total;
   state->n_of_injections = 0;
+  state_clear_removed_injections(state);
   *state->secondary_base = state->primary_parts;
   *state->total_local_particles = total;
 
@@ -1983,6 +2050,7 @@ static int
 state_local_injected_destination(struct oh_state *state, int index) {
   if ((state->particle_storage == OH_PARTICLE_STORAGE_SOA && !oh_soa_is_level4(state)))
     return state_local_subdomain(state, index, 0);
+  if (state_injection_is_removed(state, index))  return(-1);
   return state_map_injected_particle_to_subdomain(state,
     state_particle_at(state, state->particles, index));
 }

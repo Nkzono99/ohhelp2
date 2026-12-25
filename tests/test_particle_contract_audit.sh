@@ -1818,6 +1818,8 @@ check_present 'test_oh_stable_secondary 2 2 2 400 weighted' \
   scripts/docker-build-test.sh
 check_present 'test_transfer_weighted_families' scripts/docker-build-test.sh
 check_present 'test_oh_inject_beside_helped' scripts/docker-build-test.sh
+check_present 'test_oh_particle_guards removed' scripts/docker-build-test.sh
+check_present 'test_oh_particle_guards overflow' scripts/docker-build-test.sh
 check_present 'OH_MODE_REBALANCE_SECONDARY' tests/test_oh_context_lifecycle.c
 check_present 'oh_context_transbound3(context, OH_MODE_REBALANCE_SECONDARY, 0)' \
   tests/test_oh_context_lifecycle.c

@@ -28,7 +28,7 @@ Nakashima et al. [^nakashima_2009] の方法で、物体の周りや磁気圏の
 
 ```toml
 [dependencies]
-ohhelp2 = { git = "https://github.com/Nkzono99/ohhelp2", tag = "v2.7.1" }
+ohhelp2 = { git = "https://github.com/Nkzono99/ohhelp2", tag = "v2.7.2" }
 ```
 
 MPI の compiler wrapper を指定して build します。

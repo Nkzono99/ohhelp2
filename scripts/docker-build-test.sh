@@ -408,6 +408,18 @@ for storage in aos soa; do
   run_mpi -n 6 build/docker/test_oh_inject_beside_helped "$storage"
   run_mpi -n 8 build/docker/test_oh_inject_beside_helped "$storage"
 done
+$MPICC -Iinclude tests/test_oh_particle_guards.c \
+  $C_CORE_OBJS \
+  -o build/docker/test_oh_particle_guards
+run_mpi -n 4 build/docker/test_oh_particle_guards removed
+run_mpi -n 7 build/docker/test_oh_particle_guards removed
+run_mpi -n 4 build/docker/test_oh_particle_guards fits
+expect_mpi_failure_log_contains \
+  "expected a transbound into a full particle buffer to fail" \
+  build/docker/transbound_overflow.err \
+  "transbound: local particle buffer overflow" \
+  "expected the full particle buffer to be reported" \
+  -n 4 build/docker/test_oh_particle_guards overflow
 $MPICC -Iinclude -Isrc/c tests/test_oh_step_collectives.c \
   $C_CORE_OBJS \
   -o build/docker/test_oh_step_collectives

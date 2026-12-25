@@ -136,8 +136,9 @@ call oh_context_bind_particle_accounting(ctx, nphgram_ptr, totalp_ptr, &
 `maxlocalp` は 1 process が持てる粒子の数です。`maxfrac` とは別に、粒子を一度に多く足す step の余裕も見込んで決めます。
 初期配置で一部の process に偏る粒子も、この中に収めます。
 
-> **`maxlocalp` は余裕を持たせてください。** transbound の後の粒子数が `maxlocalp` を超えても、派生型の配列（AoS）では
-> 検査が無く、表示なしで配列の後ろに書き込みます。重みを付けると、軽い領域を持つ process の粒子数は平均より多くなります。
+> **`maxlocalp` は余裕を持たせてください。** transbound の後の粒子数が `maxlocalp` を超えると、`local particle buffer overflow`
+> と表示して止まります。重みを付けると、軽い領域を持つ process の粒子数は平均より多くなります。
+> v2.7.1 までは、派生型の配列（AoS）にこの検査が無く、表示なしで配列の後ろに書き込みます。
 
 ## 5. 初期配置をならす
 
@@ -278,7 +279,6 @@ call oh_context_remap_injected_particle(ctx, copy_ptr)    ! 新しい行き先�
 
 - `oh_context_remap_injected_particle()` は加算だけをします。先に remove を呼ばないと、前の数が残ります。
 - `region` を負にするだけでは、数は戻りません。
-- 行き先を[座標で決める](v2-particle-and-weight-fortran.md#座標で行き先を決めるlevel-3) adapter では、取り消しに座標の変更も要ります。
 - 粒子を足した後に `oh_context_set_total_particles()` を呼ぶと、その粒子はふつうの粒子として確定し、
   remove と remap は使えなくなります。
 

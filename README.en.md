@@ -35,7 +35,7 @@ With [fpm](https://fpm.fortran-lang.org/), add this to `fpm.toml`:
 
 ```toml
 [dependencies]
-ohhelp2 = { git = "https://github.com/Nkzono99/ohhelp2", tag = "v2.7.1" }
+ohhelp2 = { git = "https://github.com/Nkzono99/ohhelp2", tag = "v2.7.2" }
 ```
 
 Build with the MPI compiler wrappers:

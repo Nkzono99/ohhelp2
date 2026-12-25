@@ -121,8 +121,9 @@ oh_context_bind_particle_accounting(ctx, &nphgram_slot, &totalp_slot,
 上の関数は、1 process あたりの平均に `capacity_percent` % を足した数を返します（余裕は `min_margin` 個以上）。
 初期配置で一部の process に偏る粒子も、この中に収めます。
 
-> **`maxlocalp` は余裕を持たせてください。** transbound の後の粒子数が `maxlocalp` を超えても、構造体の配列（AoS）では
-> 検査が無く、表示なしで配列の後ろに書き込みます。重みを付けると、軽い領域を持つ process の粒子数は平均より多くなります。
+> **`maxlocalp` は余裕を持たせてください。** transbound の後の粒子数が `maxlocalp` を超えると、`local particle buffer overflow`
+> と表示して止まります。重みを付けると、軽い領域を持つ process の粒子数は平均より多くなります。
+> v2.7.1 までは、構造体の配列（AoS）にこの検査が無く、表示なしで配列の後ろに書き込みます。
 
 ## 5. 初期配置をならす
 
@@ -257,7 +258,6 @@ oh_context_remap_injected_particle(ctx, copy);    /* 新しい行き先で数え
 
 - `oh_context_remap_injected_particle()` は加算だけをします。先に remove を呼ばないと、前の数が残ります。
 - `region` を負にするだけでは、数は戻りません。
-- 行き先を[座標で決める](v2-particle-and-weight.md#座標で行き先を決めるlevel-3) adapter では、取り消しに座標の変更も要ります。
 - 粒子を足した後に `oh_context_set_total_particles()` を呼ぶと、その粒子はふつうの粒子として確定し、
   remove と remap は使えなくなります。
 
@@ -277,8 +277,7 @@ oh_context_destroy(ctx);     /* MPI_Finalize() より前に */
 | `currmode given to oh_transbound() does not match with that the library maintains` | transbound に、前の戻り値を渡していない |
 | `PARTICLE TRANSFER SCHEDULING ERROR` | 領域の設定（手順 3）をしていない |
 | `particle accounting is not bound` | 手順 4 の `oh_context_bind_particle_accounting()` が無い |
-| `local particle buffer overflow on rank …` | 粒子を足すときか数えるときに、`maxlocalp` を超えた |
-| 表示なしで粒子やほかの配列が壊れる | transbound の後の粒子数が `maxlocalp` を超えていないか（AoS では検査が無い） |
+| `local particle buffer overflow on rank …` | `maxlocalp` が足りない。`transbound:` で始まるときは分担した後の粒子数、ほかは足した粒子を含めた数 |
 | `… cannot change particle layout while particles are bound` | adapter を変える前に `oh_context_unbind_particles()` が要る |
 
 上の 3 つは、このとおりに間違えた短いプログラムで表示を確かめたものです。

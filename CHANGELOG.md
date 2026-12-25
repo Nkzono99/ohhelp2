@@ -2,10 +2,32 @@
 
 ## Unreleased
 
+## v2.7.2 - 2026-12-25
+
+### Fixed
+
+- An AoS transbound that gives a process more particles than its buffer holds
+  now stops with "transbound: local particle buffer overflow" and the numbers.
+  Up to v2.7.1 it wrote past the end of the buffer without a message (Level 2/3,
+  and Level 4 without helpers). Region weights make it more likely, because
+  processes with light regions get more particles than the average. SoA storage
+  was checked already.
+- With an adapter that maps by the position
+  (`oh3_particle_adapter_use_subdomain_position_fields()`, or the default
+  `S_particle` in Level 3), an injected particle taken back with
+  `oh_context_remove_injected_particle()` was still sent when the transbound
+  rebalanced, and another particle was lost. Taking the same particle back twice
+  lowered its count twice. Adapters that map by the region field and SoA storage
+  are not affected.
+
+### Verification
+
+- `test_oh_particle_guards` covers both; it fails with v2.7.1.
+
 ### Documentation
 
-- The usage guide is rewritten in Japanese with 23 figures, most of them in the
-  usage guide. New pages: how OhHelp works (`doc/v2/usage/concepts.md`) and the
+- The usage guide is rewritten in Japanese, and the documentation has 23 new
+  figures. New pages: how OhHelp works (`doc/v2/usage/concepts.md`) and the
   geometry and field arguments of `oh_context_configure_level3()`
   (`doc/v2/usage/level3-geometry.md`). `README.md` is in Japanese and
   `README.en.md` in English.
@@ -18,9 +40,6 @@
     not before.
   - A SoA schema needs a coordinate column for every dimension in Level 3.
   - The Fortran example did not set `pbase(1)`, which the library never writes.
-- Documented limits of 2.7.1: an AoS transbound does not check the particle
-  buffer size, and with `oh3_particle_adapter_use_subdomain_position_fields()`
-  a removed particle has to be moved out of the domain as well.
 - `doc/v2/figures/make_figures.py` draws the figures; `--check` compares the
   committed SVG files with it.
 

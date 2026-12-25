@@ -286,7 +286,11 @@ free_context_level2_storage(struct oh_state *context) {
   free(context->recv_buffer_disps);
   free(context->requests);
   free(context->statuses);
+  free(context->removed_injections);
 
+  context->removed_injections = NULL;
+  context->removed_injections_size = 0;
+  context->n_of_removed_injections = 0;
   context->send_buffer = NULL;
   context->recv_buffer_bases = NULL;
   context->fresh_starts = NULL;

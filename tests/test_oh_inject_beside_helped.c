@@ -11,7 +11,11 @@
      - step 1 leaves the injected particles pending, step 2 finalizes them with
        oh_context_set_total_particles() before the transbound;
      - removing an injected particle, and removing and remapping it, has to
-       undo and redo exactly the count of the injection.
+       undo and redo exactly the count of the injection;
+     - in step 3 all particles move on by one region before the injection. The
+       families are rebuilt, and the helpers of a region now help the one beside
+       it, into which they have injected particles. These stay in the process,
+       and have to come from the injection area into the secondary particles.
 
    usage: test_oh_inject_beside_helped aos|soa   (6 processes or more) */
 #include <assert.h>
@@ -176,12 +180,15 @@ main(int argc, char **argv) {
   hist[rank] = n_local;
   oh_context_set_total_particles(ctx);
 
-  for (step = 0; step < 3; step++) {
+  for (step = 0; step < 4; step++) {
+    const int helped = step > 0 ? sdid[1] : -1;
     double ids[2] = {0.0, 0.0};
     int far_away = 0;
 
     if (step > 0) {
-      const int helped = sdid[1];
+      if (step == 3)
+        for (i = 0; i < total[0] + total[1]; i++)
+          put(i, make((region_of(i) + 1) % nranks, id_of(i)));
       memset(hist, 0, (size_t)(2 * nranks) * sizeof(int));
       for (i = 0; i < total[0] + total[1]; i++)
         hist[(i < total[0] ? 0 : nranks) + region_of(i)]++;
@@ -238,6 +245,17 @@ main(int argc, char **argv) {
     if (rank == 0 && step > 0)
       printf("step %d: %d particles injected beside a helped region, away "
              "from the own one\n", step, 2 * far_away);
+    if (step == 3) {
+      const int away = helped < 0 ? 0 : (helped + 1 - rank + nranks) % nranks;
+      int moved_on = away > 1 && away < nranks - 1 &&
+                     sdid[1] == (helped + 1) % nranks;
+      MPI_Allreduce(MPI_IN_PLACE, &moved_on, 1, MPI_INT, MPI_SUM,
+                    MPI_COMM_WORLD);
+      assert(mode == OH_MODE_REBALANCE_SECONDARY && moved_on > 0);
+      if (rank == 0)
+        printf("step %d: %d processes help the region beside the one they "
+               "helped\n", step, moved_on);
+    }
     if (mode == OH_MODE_REBALANCE_SECONDARY)  mode = OH_MODE_NORMAL_SECONDARY;
   }
 

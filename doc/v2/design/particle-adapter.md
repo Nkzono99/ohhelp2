@@ -201,6 +201,12 @@ in the normal access mode. Counted as primary, such a particle would look like
 one that jumped over regions, and a single one would make all processes exchange
 the particles of the step with `MPI_Alltoallv`.
 
+The side is decided with the families at the time of the injection. A rebalance
+replaces them before the particles move, so `rebalance2_state()` counts the
+injected copies again for the region the process helps from then on: those that
+were on the secondary side stay in the process, and have to be moved from the
+injection area into the block of the secondary particles.
+
 For Level 3/context adapters, pending injected particles are accounted with the
 same subdomain mapper used later by `move_injected_to_sendbuf()`. When the
 adapter uses the integer-region helper, that mapper reads the region field; a

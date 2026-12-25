@@ -22,6 +22,8 @@ static int state_local_subdomain(struct oh_state *state, int index, int ps);
 static int state_local_species(struct oh_state *state, int index);
 static int state_local_injected_destination(struct oh_state *state, int index);
 static int state_injected_side(struct oh_state *state, int region);
+static int injected_side(int region, int primary, int secondary,
+                         const int *beside_primary, const int *beside_secondary);
 static void state_pack_send(struct oh_state *state, int dst, int src);
 static void state_move_local(struct oh_state *state, int dst, int src);
 static void state_receive_from_send(struct oh_state *state, void *dst,
@@ -677,14 +679,29 @@ try_stable2_state(struct oh_state *state, int currmode, int level, int stats) {
 }
 static void
 rebalance2_state(struct oh_state *state, int currmode, int level, int stats) {
-  int me, ns, s, oldp, newp;
+  int me, ns, s, i, oldp, newp;
+  int helped=state->region_id[1], beside_helped[OH_NEIGHBORS];
 
+  /* rebalance1_state() replaces the helped region and its neighbors. */
+  for (i=0; i<OH_NEIGHBORS; i++)  beside_helped[i] = state->neighbors[1][i];
   rebalance1_state(state, currmode, level, stats);
   me=state->my_rank;  ns=state->n_of_species;
   oldp = state->nodes_next[me].parentid;
   newp = state->nodes[me].parentid;
-  if (state->n_of_injections && oldp>=0 && oldp!=newp)
+  if (state->n_of_injections && oldp>=0 && oldp!=newp) {
     for (s=0; s<ns; s++)  state->injected_particles[ns+s] = 0;
+    /* The process may help from now on a region beside the one it helped, into
+       which it has injected particles. NOfPLocal[1][s][newp] counts them, so
+       they stay here, but they are still in the injection area: without the
+       count of them below, their slots in the block of the secondary particles
+       would be left unfilled. */
+    if (injected_side(newp, me, helped, state->neighbors[0], beside_helped))
+      for (i=0; i<state->n_of_injections; i++) {
+        int part=state->total_parts+i;
+        if (state_local_injected_destination(state, part)==newp)
+          state->injected_particles[ns+state_local_species(state, part)]++;
+      }
+  }
   if (Mode_Is_Norm(currmode))
     exchange_particles_state(state, state->sec_recv_list, *state->sec_rl_size,
                              Mode_PS(currmode) ? oldp : -1,
@@ -1979,15 +1996,21 @@ state_local_injected_destination(struct oh_state *state, int index) {
    globally. A region adjacent to both stays on the primary side. */
 static int
 state_injected_side(struct oh_state *state, int region) {
-  int secondary=state->region_id[1], i;
+  return(injected_side(region, state->my_rank, state->region_id[1],
+                       state->neighbors[0], state->neighbors[1]));
+}
+static int
+injected_side(int region, int primary, int secondary,
+              const int *beside_primary, const int *beside_secondary) {
+  int i;
 
   if (region<0 || secondary<0)  return(0);
   if (region==secondary)  return(1);
-  if (region==state->my_rank)  return(0);
+  if (region==primary)  return(0);
   for (i=0; i<OH_NEIGHBORS; i++)
-    if (state->neighbors[0][i]==region)  return(0);
+    if (beside_primary[i]==region)  return(0);
   for (i=0; i<OH_NEIGHBORS; i++)
-    if (state->neighbors[1][i]==region)  return(1);
+    if (beside_secondary[i]==region)  return(1);
   return(0);
 }
 

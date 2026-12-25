@@ -14,6 +14,10 @@ primary、secondary、family という言葉は [OhHelp の仕組み](concepts.m
 | `rank`, `nranks` | MPI の rank と process の数。領域の数も `nranks` |
 | `nspec` | species の数 |
 | `maxfrac` | 平均より何 % 多い負荷まで許すか（20 なら平均の 1.2 倍まで） |
+| `pcoord`、`scoord`、`bcond`、`nbound` | 領域の分け方と境界（[領域と場の設定](level3-geometry.md#領域の分け方と境界)） |
+| `ftypes`、`NFIELDS`、`FIELD_E`、`FIELD_RHO` | 場ごとの設定と、場の番号（[ftypes](level3-geometry.md#場ごとの設定-ftypes)） |
+| `cfields`、`ctypes`、`EXCHANGE_E`、`EXCHANGE_RHO` | 境界の交換の設定と、交換の番号（[cfields と ctypes](level3-geometry.md#境界の交換-cfields-と-ctypes)） |
+| `field_e[2]`、`rho[2]` | primary と secondary の場の配列（[場の配列を用意する](level3-geometry.md#場の配列を用意する)） |
 
 ## 1. context を作る
 
@@ -57,7 +61,7 @@ MPI_Type_free(&particle_type);  /* context が写しを持つ */
 
 ![粒子の構造体と adapter の設定。region と species の位置、stride を伝える](../figures/particle-adapter.svg)
 
-行き先を座標から求めさせる方法（`oh3_particle_adapter_use_position_fields()` など）は
+行き先を座標から求めさせる方法（`oh3_particle_adapter_use_subdomain_position_fields()`）は
 [粒子の形と重み](v2-particle-and-weight.md#座標で行き先を決めるlevel-3) にあります。
 項目ごとに別の配列を持つプログラムでは、代わりに [SoA](soa-particles.md) を使います。
 
@@ -111,15 +115,19 @@ oh_context_bind_particle_accounting(ctx, &nphgram_slot, &totalp_slot,
 | `sdid[2]` | OhHelp | 受け持っている領域の番号 |
 | `nphgram` | アプリケーション | 粒子の行き先ごとの数。transbound が終わると 0 に戻る |
 | `totalp` | OhHelp | transbound の後の、primary / secondary と species ごとの粒子数 |
-| `pbase[3]` | OhHelp | transbound の後の、primary と secondary の区切り |
+| `pbase[3]` | OhHelp | transbound の後の、primary と secondary の区切り。`pbase[0]` はアプリケーションが 0 にしておく |
 
 `maxlocalp` は 1 process が持てる粒子の数です。`maxfrac` とは別に、粒子を一度に多く足す step の余裕も見込んで決めます。
 上の関数は、1 process あたりの平均に `capacity_percent` % を足した数を返します（余裕は `min_margin` 個以上）。
 初期配置で一部の process に偏る粒子も、この中に収めます。
 
+> **`maxlocalp` は余裕を持たせてください。** transbound の後の粒子数が `maxlocalp` を超えても、構造体の配列（AoS）では
+> 検査が無く、表示なしで配列の後ろに書き込みます。重みを付けると、軽い領域を持つ process の粒子数は平均より多くなります。
+
 ## 5. 初期配置をならす
 
 粒子を buffer の先頭から species ごとにまとめて置き、数えてから最初の transbound を呼びます。
+次の例は、どの process も自分の領域の粒子だけを置いたときです。
 
 ```c
 #define NPHGRAM(side, s, m) nphgram[(m) + nranks * ((s) + nspec * (side))]
@@ -131,6 +139,13 @@ for (int i = 0; i < n; i++) {
 }
 oh_context_set_total_particles(ctx);
 int mode = oh_context_transbound3(ctx, OH_MODE_NORMAL_PRIMARY, 0);
+```
+
+粒子が自分の領域の外にもあるときは、`region` を次の値にして、その領域で数えます。最初の transbound が持ち主へ送ります。
+
+```c
+particles[i].region = oh_context_map_particle_to_subdomain(
+    ctx, particles[i].x, particles[i].y, particles[i].z);
 ```
 
 `oh_context_set_total_particles()` は、`nphgram` から粒子の総数を決める関数です。最初の transbound と、
@@ -242,6 +257,7 @@ oh_context_remap_injected_particle(ctx, copy);    /* 新しい行き先で数え
 
 - `oh_context_remap_injected_particle()` は加算だけをします。先に remove を呼ばないと、前の数が残ります。
 - `region` を負にするだけでは、数は戻りません。
+- 行き先を[座標で決める](v2-particle-and-weight.md#座標で行き先を決めるlevel-3) adapter では、取り消しに座標の変更も要ります。
 - 粒子を足した後に `oh_context_set_total_particles()` を呼ぶと、その粒子はふつうの粒子として確定し、
   remove と remap は使えなくなります。
 
@@ -261,7 +277,8 @@ oh_context_destroy(ctx);     /* MPI_Finalize() より前に */
 | `currmode given to oh_transbound() does not match with that the library maintains` | transbound に、前の戻り値を渡していない |
 | `PARTICLE TRANSFER SCHEDULING ERROR` | 領域の設定（手順 3）をしていない |
 | `particle accounting is not bound` | 手順 4 の `oh_context_bind_particle_accounting()` が無い |
-| `local particle buffer overflow on rank …` | `maxlocalp` が足りない。足した粒子も数に入る |
+| `local particle buffer overflow on rank …` | 粒子を足すときか数えるときに、`maxlocalp` を超えた |
+| 表示なしで粒子やほかの配列が壊れる | transbound の後の粒子数が `maxlocalp` を超えていないか（AoS では検査が無い） |
 | `… cannot change particle layout while particles are bound` | adapter を変える前に `oh_context_unbind_particles()` が要る |
 
 上の 3 つは、このとおりに間違えた短いプログラムで表示を確かめたものです。

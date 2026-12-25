@@ -48,6 +48,19 @@ int bcond[3][2] = {{0, 0}, {0, 0}, {1, 1}};   /* nbound = 2 */
 
 Level 1・2 で使うときや、場の通信を自分で行うときは、`ftypes` から後ろを `NULL` にします。
 
+### 座標の単位
+
+粒子の座標は、`scoord` と同じ、計算領域全体の座標で渡します。単位は格子の幅です。m などの単位で持つプログラムは、
+`oh_context_configure_level3()` のすぐ後に、格子の幅を 1 度だけ伝えます。
+
+```c
+double size[3] = {dx, dy, dz};
+oh_context_grid_size(ctx, size);
+```
+
+Fortran では `call oh_context_grid_size(ctx, size)` です（`size` は `real(c_double), target`）。
+`scoord` と `sdoms` は、格子の数のままです。
+
 ## 場ごとの設定: ftypes
 
 `ftypes` は、場 1 つにつき 7 個の整数です。
@@ -79,6 +92,9 @@ int ftypes[NFIELDS + 1][7] = {
 | `oh_context_bcast_field` | 持ち主の primary の配列を、手伝う process の secondary の配列に写す | bcast |
 | `oh_context_reduce_field` | 手伝う process の secondary の配列を、持ち主の primary の配列に足す | reduce |
 | `oh_context_allreduce_field` | 合計を、family の全員が持つ | reduce |
+
+bcast と reduce は、範囲の始めの格子点から終わりの格子点までを、memory の上の 1 かたまりとして送ります。
+その間にある範囲外の格子点（`rho` の点 `-1` など）も、一緒に写され、足されます。
 
 ## 場の配列を用意する
 

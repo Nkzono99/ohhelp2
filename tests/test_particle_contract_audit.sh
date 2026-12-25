@@ -1020,8 +1020,11 @@ check_present 'oh_context_unbind_particles()' \
   doc/v2/usage/v2-particle-and-weight-fortran.md
 check_present 'oh3_particle_adapter_use_position_fields' \
   doc/v2/design/particle-adapter.md
-check_present 'oh3_particle_adapter_use_position_fields' \
+check_present 'oh3_particle_adapter_use_subdomain_position_fields' \
   doc/v2/usage/pic-lifecycle.md
+check_present_literal '`pbase[0]` はアプリケーションが 0 にしておく' \
+  doc/v2/usage/pic-lifecycle.md
+check_present '^pbase = 0' doc/v2/usage/pic-lifecycle-fortran.md
 check_present 'oh3_particle_adapter_use_position_fields' \
   doc/v2/usage/v2-particle-and-weight.md
 check_present_literal '座標の位置を記録するだけで、行き先の決め方は変えない' \

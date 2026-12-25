@@ -61,11 +61,12 @@ mode = oh_context_transbound3(ctx, mode, 0);   /* Level 1、2 では transbound1
 | `oh_context_broadcast` | family の中で配る |
 | `oh_context_reduce` / `oh_context_all_reduce` | family の中で合計する |
 
-粒子の buffer は要りません。`oh_context_bind_particles()` を除いた手順で使います。
+粒子の buffer は要りません。`oh_context_bind_particles()` を除いた手順で使います。`sdid` と `totalp` は更新されますが、
+`pbase` は更新されません。粒子の並びはアプリケーションが決めます。
 
 - どの process へ何個送るかの表（v1 の初期化関数が受け取る `rcounts` / `scounts`）を、context に結び付ける方法はまだありません。
   粒子の通信を持っていないなら、Level 2 を使ってください。
-- 引数 `stats` に使えるのは 0 だけです。
+- 引数 `stats` は使われません。0 を渡します。
 
 ## Level 2
 
@@ -129,5 +130,7 @@ Level 4p/4s は、粒子を格子点ごとに並べて保つ版です。supporte
 - 自分で決めた粒子の形、粒子の注入、重み付きの分担が使えます。
 - `oh4p_transbound()` / `oh4s_transbound()` の戻り値は Level 1〜3 と同じ 3 つです。次の呼び出しには、前の戻り値を渡します。
 
+呼び出しの例は、test の [`test_oh4p_runtime_smoke.c`](../../../tests/test_oh4p_runtime_smoke.c) と
+[`test_oh4s_runtime_smoke.c`](../../../tests/test_oh4s_runtime_smoke.c) にあります。
 SoA で使う手順は [SoA の頁](soa-particles.md#level-4p--4s) にあります。引数の意味は v1 の説明書
 （[`../../v1/`](../../v1/)）と同じです。

@@ -40,7 +40,7 @@ adapter の写しを取ります。使い回さないなら、設定した後す
 
 | 項目 | 約束 |
 | --- | --- |
-| `region` | 行き先の領域の番号。0 以上 `N` 未満。負の値の粒子は、次の transbound で消える |
+| `region` | 行き先の領域の番号。0 以上 `N` 未満。数えずに負の値にした粒子は、次の transbound で消える |
 | `species` | 1 から数える。0 から数えているなら `oh_particle_adapter_set_species_base(adapter, 0_c_int)` を呼ぶ |
 | 整数の幅 | `c_sizeof` で渡す。`c_int` でも `c_long_long` でもよい |
 
@@ -56,6 +56,22 @@ species が 1 種類で、型に `species` が無いときは、`oh_particle_ada
 | `oh_particle_adapter_use_level3_subdomain_position_fields()` | 行き先を `region` ではなく座標で決める |
 | `oh_particle_adapter_use_level3_position_fields()` | 行き先の決め方が未設定のときだけ、座標で決める。`oh_particle_adapter_use_integer_fields()` を先に呼んでいれば、`region` のまま |
 | `oh_particle_adapter_use_position_fields()` | 座標の位置を記録するだけで、行き先の決め方は変えない |
+
+行き先を `region` ではなく座標で決める adapter では、`region` を負にしても粒子は消えません。
+粒子を消すときは、数えないことに加えて、座標を計算領域の外の値にします。
+
+```fortran
+! 足した粒子を取り消す: 先に数を戻し、それから座標を外へ
+call oh_context_remove_injected_particle(ctx, copy_ptr)
+call c_f_pointer(copy_ptr, copy)
+copy%x = -1.0e30_c_double
+copy%y = -1.0e30_c_double
+copy%z = -1.0e30_c_double
+```
+
+2.7.1 では、座標を変えずに取り消すと、分担を組み直す step でその粒子が残り、代わりに別の粒子が失われることがあります。
+
+座標は、計算領域全体の中の位置です。単位は格子の幅で、ほかの単位を使うなら [格子の幅](level3-geometry.md#座標の単位) を設定します。
 
 `oh_particle_adapter_use_level3_neighbor_position_fields()` は、隣への行き先を求める callback を登録します。
 2.7.1 の transbound はこの callback を呼ばないので、転送の結果は変わりません。
@@ -124,7 +140,7 @@ call oh_context_set_region_weights(ctx, weights)
 
 - 重みは領域に付きます。手伝う process も、その領域の重みで数えます。
 - `size(weights)` は領域の数と同じにします。
-- 値は 0 より大きい有限の数です。比だけが効きます。
+- 値は 0 より大きい有限の数です。単位は何でもよく、領域の間の比が分担を決めます。
 - **全 process が、同じ transbound の前に、同じ値を渡します。** 違う値を渡すと、process ごとに別の分担を計算してしまいます。
 - `weights` を省くと、すべて `1.0_c_double` に戻ります。
 - `oh_context_configure_particles()` の後なら、いつでも変えられます。次の transbound から効きます。

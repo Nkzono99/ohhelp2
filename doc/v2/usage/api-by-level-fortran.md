@@ -75,7 +75,8 @@ mode = oh_context_transbound3(ctx, mode, 0_c_int)   ! Level 1、2 では transbo
 | `oh_context_broadcast` | family の中で配る |
 | `oh_context_reduce` / `oh_context_all_reduce` | family の中で合計する |
 
-粒子の buffer は要りません。`oh_context_bind_particles()` を除いた手順で使います。どの process へ何個送るかの表
+粒子の buffer は要りません。`oh_context_bind_particles()` を除いた手順で使います。`sdid` と `totalp` は更新されますが、
+`pbase` は更新されません。粒子の並びはアプリケーションが決めます。どの process へ何個送るかの表
 （v1 の `rcounts` / `scounts`）を、context に結び付ける方法はまだありません。粒子の通信を持っていないなら、Level 2 を使ってください。
 
 ## Level 2
@@ -139,7 +140,8 @@ mode = oh_context_transbound2(ctx, mode, 0_c_int)
 ## raw init bridge
 
 v1 の初期化の引数を既に持つプログラムは、`oh2_init_raw()` / `oh3_init_raw()` で既定の context を初期化し、
-その後は `oh_context_*` を使えます。粒子の形は自由で、配列はどれも `type(c_ptr)` で渡します。
+その後は `oh_context_transbound3()` など、`oh_context_*` の手続きを使えます。領域と場の設定は初期化の引数で渡すので、
+`oh_context_configure_level3()` と `oh_context_get_level3_geometry()` は使えません。粒子の形は自由で、配列はどれも `type(c_ptr)` で渡します。
 
 ```fortran
 type(c_ptr) :: pbuf

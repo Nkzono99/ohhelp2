@@ -38,6 +38,7 @@ call oh_context_configure_particles(ctx, nspec, maxfrac)
 ```
 
 `nspec` は species の数、`maxfrac` は平均より何 % 多い負荷まで許すかです（20 なら平均の 1.2 倍まで）。
+この後の例に出る `pcoord`、`ftypes`、`ctypes` などの設定と、場と交換の番号は、[領域と場の設定](level3-geometry.md#fortran-での指定) で決めます。
 領域ごとに 1 粒子の計算時間が違うときは、ここで[重み](v2-particle-and-weight-fortran.md#領域の重み)を付けます。
 
 ## 2. 粒子の形を伝える
@@ -105,6 +106,7 @@ maxlocalp = oh_context_max_local_particles_for_capacity( &
   ctx, global_particle_limit, capacity_percent, min_margin)
 allocate(particles(maxlocalp), nphgram(nranks, nspec, 2), totalp(nspec, 2))
 nphgram = 0
+pbase = 0
 sdid = [rank, -1]
 
 particles_ptr = c_loc(particles(1))
@@ -129,14 +131,18 @@ call oh_context_bind_particle_accounting(ctx, nphgram_ptr, totalp_ptr, &
 | `sdid(2)` | OhHelp | 受け持っている領域の番号。手伝う領域が無ければ `sdid(2)` は `-1` |
 | `nphgram` | アプリケーション | 粒子の行き先ごとの数。transbound が終わると 0 に戻る |
 | `totalp` | OhHelp | transbound の後の、species と primary / secondary ごとの粒子数 |
-| `pbase(3)` | OhHelp | transbound の後の、primary と secondary の区切り |
+| `pbase(3)` | OhHelp | transbound の後の、primary と secondary の区切り。`pbase(1)` はアプリケーションが 0 にしておく |
 
 `maxlocalp` は 1 process が持てる粒子の数です。`maxfrac` とは別に、粒子を一度に多く足す step の余裕も見込んで決めます。
 初期配置で一部の process に偏る粒子も、この中に収めます。
 
+> **`maxlocalp` は余裕を持たせてください。** transbound の後の粒子数が `maxlocalp` を超えても、派生型の配列（AoS）では
+> 検査が無く、表示なしで配列の後ろに書き込みます。重みを付けると、軽い領域を持つ process の粒子数は平均より多くなります。
+
 ## 5. 初期配置をならす
 
 粒子を配列の先頭から species ごとにまとめて置き、数えてから最初の transbound を呼びます。
+次の例は、どの process も自分の領域の粒子だけを置いたときです。
 
 ```fortran
 ! particles(1:n) に、species 1, 2, … の順に粒子を置いた後
@@ -147,6 +153,14 @@ do i = 1, n
 end do
 call oh_context_set_total_particles(ctx)
 mode = oh_context_transbound3(ctx, OH_MODE_NORMAL_PRIMARY, 0_c_int)
+```
+
+粒子が自分の領域の外にもあるときは、`region` を次の値 `m` にして、`nphgram(m+1, s, 1)` で数えます。
+最初の transbound が持ち主へ送ります。
+
+```fortran
+m = oh_context_map_particle_to_subdomain(ctx, particles(i)%x, &
+                                         particles(i)%y, particles(i)%z)
 ```
 
 `oh_context_set_total_particles()` は、最初の transbound と、最初の粒子の注入の前に呼びます。
@@ -160,8 +174,7 @@ transbound が終わると、粒子は primary、secondary の順に、species �
 
 ![transbound の後の粒子の buffer。primary が pbase[0] から pbase[1]、secondary が pbase[1] から pbase[2]](../figures/buffer-layout.svg)
 
-図は C の番号です。Fortran では、primary が `particles(pbase(1)+1 : pbase(2))`、
-secondary が `particles(pbase(2)+1 : pbase(3))` です。
+Fortran では、primary が `particles(pbase(1)+1 : pbase(2))`、secondary が `particles(pbase(2)+1 : pbase(3))` です。
 
 ```fortran
 do step = 1, nsteps
@@ -265,6 +278,7 @@ call oh_context_remap_injected_particle(ctx, copy_ptr)    ! 新しい行き先�
 
 - `oh_context_remap_injected_particle()` は加算だけをします。先に remove を呼ばないと、前の数が残ります。
 - `region` を負にするだけでは、数は戻りません。
+- 行き先を[座標で決める](v2-particle-and-weight-fortran.md#座標で行き先を決めるlevel-3) adapter では、取り消しに座標の変更も要ります。
 - 粒子を足した後に `oh_context_set_total_particles()` を呼ぶと、その粒子はふつうの粒子として確定し、
   remove と remap は使えなくなります。
 

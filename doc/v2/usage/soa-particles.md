@@ -227,7 +227,7 @@ Level 4 は既定の context で動くので、SoA の設定も `oh_default_cont
 - Level 2・3 と違い、Level 4 の関数は自分で数えます。数えた粒子をもう一度 `map` しないでください。
 - 足した粒子が吸収する境界から出ると、`destination` は `-1` になり、`ref` は使えません。
 - `ref` を後で使うときは、`oh_context_particle_ref_valid(ctx, ref)` で有効か確かめます。
-- `region` が `-2` の粒子は境界の写しです。粒子の loop では飛ばします。
+- 4s で `region` が `-2` の粒子は、境界の写しです。粒子の loop では飛ばします。
 - 大きな格子（`OH_BIG_SPACE`）では、`region` の列を `long long` にします。library 全体を、Level 4 の種類と
   この定義をそろえて compile します。
 

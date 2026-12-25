@@ -37,6 +37,21 @@ MPI の compiler wrapper を指定して build します。
 fpm build --compiler mpifort --c-compiler mpicc
 ```
 
+fpm を使わないときは、source をそのまま compile します。`oh_v2.F90` は Fortran から使うときだけ要ります。
+
+```sh
+mpicc -c -Iinclude src/c/*.c
+mpifort -c -Iinclude src/fortran/oh_v2.F90
+ar rcs libohhelp2.a *.o
+```
+
+次の macro は、library と、それを使うプログラムの両方に同じものを渡します。
+
+| macro | 意味 |
+| --- | --- |
+| `-DOH_DIMENSION=2` | 空間の次元（1〜3、既定は 3） |
+| `-DOH_LIB_LEVEL_4P` / `-DOH_LIB_LEVEL_4S` | Level 4p / 4s を使う |
+
 ## 文書
 
 はじめての人は、上から順に読んでください。

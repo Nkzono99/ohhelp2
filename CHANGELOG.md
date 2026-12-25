@@ -17,6 +17,10 @@
   - With Level 4p/4s, region weights are set after `oh4p_init()` / `oh4s_init()`,
     not before.
   - A SoA schema needs a coordinate column for every dimension in Level 3.
+  - The Fortran example did not set `pbase(1)`, which the library never writes.
+- Documented limits of 2.7.1: an AoS transbound does not check the particle
+  buffer size, and with `oh3_particle_adapter_use_subdomain_position_fields()`
+  a removed particle has to be moved out of the domain as well.
 - `doc/v2/figures/make_figures.py` draws the figures; `--check` compares the
   committed SVG files with it.
 

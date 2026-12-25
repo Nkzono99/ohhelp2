@@ -44,6 +44,21 @@ Build with the MPI compiler wrappers:
 fpm build --compiler mpifort --c-compiler mpicc
 ```
 
+Without fpm, compile the sources directly; `oh_v2.F90` is needed only for Fortran:
+
+```sh
+mpicc -c -Iinclude src/c/*.c
+mpifort -c -Iinclude src/fortran/oh_v2.F90
+ar rcs libohhelp2.a *.o
+```
+
+Pass these macros to both the library and the program that uses it:
+
+| Macro | Meaning |
+| --- | --- |
+| `-DOH_DIMENSION=2` | number of space dimensions (1 to 3, default 3) |
+| `-DOH_LIB_LEVEL_4P` / `-DOH_LIB_LEVEL_4S` | build Level 4p / 4s |
+
 ## Documentation
 
 The usage guide is written in Japanese; its code and figures show the calls in

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Fixed
+
+- A rebalance that moves a helper to a region adjacent to the one it helped,
+  in a step in which the helper has injected particles into that region,
+  corrupted the particles of the helper (Level 2/3, AoS and SoA, since v2.6.0).
+  v2.6.0 counts these injected particles as secondary, and the rebalance forgot
+  them: they got no slots in the send buffer, where they overwrote (or were
+  overwritten by) a particle bound for another region, and were not copied back,
+  so that the same number of slots of the new secondary particles kept old data.
+  In MPIEMSES3D runs on 1000 processes with weights such a particle stopped the
+  run ("array index out of bounds") sooner or later; it can also stay unnoticed.
+  Weights make rebalances frequent, but uniform weights are affected as well.
+
+### Verification
+
+- `test_oh_inject_beside_helped` has a step in which the helpers move on to the
+  next region after injecting into it. It fails with v2.6.0 on each process
+  that moves on.
+
 ## v2.6.0 - 2026-12-24
 
 ### Changed

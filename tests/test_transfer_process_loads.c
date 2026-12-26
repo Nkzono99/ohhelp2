@@ -6,8 +6,13 @@
        tree has one root and no cycle,
      - with the same load on every process the tree is the one without process
        loads, bit for bit,
+     - the level is the one that fills up the processes, and a rebalance leaves
+       hardly any process more than 10% above it,
      - what the rebalance could not even out is what it reports, and a
        rebalance is not asked for again when nothing has moved,
+     - a process gets no more particles than its room up to the level holds,
+       also when many busy processes have few particles to give,
+     - primary mode is accepted by the same loads,
      - the slowest process ends up faster than with a schedule that does not
        know the process loads. */
 #ifndef OHHELP1_SOURCE
@@ -166,6 +171,76 @@ trial(int nn, int kind) {
   oh1_free_process_loads_state(&known.state);
 }
 
+/* Many processes are busy. What each has to give is more than what the last
+   process has above the level, but not enough to fill up an idle process. One
+   idle process has to get its particles from the last process nevertheless,
+   which would keep far more than the level otherwise. */
+static void
+crowd_trial(int busy) {
+  static struct plan p;
+  static double weights[MAX_NODES], own[MAX_NODES];
+  dint particles[MAX_NODES], total=1300;
+  double level;
+  int i, nn;
+
+  for (i=0; i<busy; i++)  total+=(particles[i]=350+draw(100));
+  nn=busy+total/1000;                           /* the level is 1000 or more */
+  for (i=0; i<nn; i++) {
+    weights[i]=1.0;
+    own[i]=i<busy ? 5000.0 : 0.0;
+    if (i>=busy)  particles[i]=0;
+  }
+  particles[nn-1]=1300;
+  rebalance(&p, nn, particles, weights, own, own, NULL);
+  level=common_load_level(&p.state);
+  assert(level>=1000.0 && 1300.0>1.1*level);
+  for (i=busy; i<nn; i++) {
+    double load=p.counts[i]+(p.next[i].parentid>=0 ? p.next[i].get.sec : 0);
+    assert(load<=1.1*level);
+  }
+  oh1_free_process_loads_state(&p.state);
+}
+
+/* Four regions with 100 particles each: does every process keep its own? */
+static int
+accepts_primary(const double *own) {
+  struct oh_state state={0};
+  int ids[4]={0, -1, 0, -1};
+  dint counts[4]={100, 100, 100, 100};
+  double loads[4]={100.0, 100.0, 100.0, 100.0}, weights[4]={1.0, 1.0, 1.0, 1.0};
+  int accepted;
+
+  state.n_of_nodes=4;  state.n_of_species=1;  state.max_fraction=10;
+  state.total_particles_global=counts;  state.total_load_global=loads;
+  state.region_weights=weights;  state.total_load=400.0;
+  state.subdomain_id=ids;  state.region_id=ids+2;
+  oh1_set_process_loads_state(&state, own);
+  state.unreached_load=0.5;       /* counts only while the families are kept */
+  accepted=try_primary1_state(&state, MODE_NORM_PRI, 2, 0);
+  oh1_free_process_loads_state(&state);
+  return(accepted);
+}
+
+static void
+level_and_limit(void) {
+  double unsorted[4]={100.0, 0.0, 900.0, 0.0}, even[4]={50.0, 50.0, 50.0, 50.0};
+  double slight[4]={0.0, 8.0, 0.0, 0.0}, much[4]={0.0, 0.0, 30.0, 0.0};
+  struct oh_state state={0};
+  double weights[4]={1.0, 1.0, 1.0, 1.0};
+
+  state.n_of_nodes=4;  state.n_of_species=1;  state.region_weights=weights;
+  state.total_load=400.0;
+  assert(fabs(common_load_level(&state)-100.0)<1.0e-12);
+  oh1_set_process_loads_state(&state, unsorted);
+  assert(fabs(common_load_level(&state)-500.0/3.0)<1.0e-9);
+  oh1_set_process_loads_state(&state, even);
+  assert(fabs(common_load_level(&state)-150.0)<1.0e-9);
+  oh1_free_process_loads_state(&state);
+  assert(accepts_primary(even));
+  assert(accepts_primary(slight));
+  assert(!accepts_primary(much));
+}
+
 static void
 corner_cases(void) {
   static struct plan p;
@@ -194,6 +269,8 @@ main(int argc, char **argv) {
 
   MPI_Init(&argc, &argv);
   corner_cases();
+  level_and_limit();
+  for (t=20; t<170; t++)  crowd_trial(t);
   for (t=0; t<6000; t++)  trial(2 + t%(MAX_NODES-1), t%4);
   printf("process loads: slowest process %.3f of the mean when they are known, "
          "%.3f when not; better in %d of %d trees, more than 10%% above the "
@@ -201,6 +278,7 @@ main(int argc, char **argv) {
          unreached);
   assert(sum_known<sum_unknown);
   assert(helped>trials/2);
+  assert(unreached<=trials/500);
   puts("PASS: trees with process loads");
   MPI_Finalize();
   return 0;

@@ -53,12 +53,11 @@ The limit of a process is `max(level, own load) + level * maxfrac / 100`.
 Some rules of the rebalance take the particles into account that a process has
 left, because a process with a large own load may have few. The process that
 gives first is the one with the most load above the level, counting no more
-than its particles; if these are too few to fill up the helper, the next ones
-are tried. A helper stays with the region it helped before only if that
+than its particles, among those that have enough to fill up the helper. A helper stays with the region it helped before only if that
 region has enough particles to fill it up. And a process helps one region only,
 so that some processes can stay above the level. The largest excess is
-remembered and added to the limit, since rebalancing again right away would not
-get further; it fades by 1% per `transbound`, so that the schedule tries again
+remembered and added to the limit as long as the families stay as they are,
+since rebalancing again right away would not get further; it fades by 1% per `transbound`, so that the schedule tries again
 as the loads change.
 
 Adding the same amount to all own loads does not change who gets how many

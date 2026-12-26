@@ -27,7 +27,8 @@ static int   keep_weighted_families(struct oh_state *state, int level);
 static double process_load(const struct oh_state *state, int process);
 static double common_load_level(const struct oh_state *state);
 static int   exceeds_load_limit(const struct oh_state *state, int process,
-                                double load, double common_level);
+                                double load, double common_level,
+                                double excess);
 static void  update_weighted_mode(struct oh_state *state);
 static int   compare_double(const void* x, const void* y);
 static dint  assign_particles_state(struct oh_state *state, dint npr, dint npt,
@@ -387,17 +388,18 @@ common_load_level(const struct oh_state *state) {
   return(oh_load_fill_level(state->process_loads+nn, nn, state->total_load));
 }
 /* A process helps one region only, so that with process loads a rebalance can
-   leave some processes above the common level. What it could not reach is added
-   to the limit, because rebalancing again right away would not get further. */
+   leave some processes above the common level. What it could not reach is the
+   `excess` (in common levels) to allow while the families stay as they are,
+   because rebalancing again right away would not get further. */
 static int
 exceeds_load_limit(const struct oh_state *state, int process, double load,
-                   double common_level) {
+                   double common_level, double excess) {
   double base, tolerance;
 
   if (!state->process_loads)  return(load>state->n_of_local_load_max);
   base = state->process_loads[process];
   if (base<common_level)  base = common_level;
-  tolerance = 0.01*state->max_fraction + state->unreached_load;
+  tolerance = 0.01*state->max_fraction + excess;
   return(load > base + tolerance*(common_level>0.0 ? common_level : 0.0));
 }
 void
@@ -880,7 +882,7 @@ try_primary1_state(struct oh_state *state, int currmode, int level, int stats) {
   for (i=0; i<nn; i++) {
     if (weighted) {
       if (exceeds_load_limit(state, i, total_load_global[i]+
-                             process_load(state, i), common_level))
+                             process_load(state, i), common_level, 0.0))
         return(FALSE);
     } else if (totalp_global[i]>nlpmax) return(FALSE);
   }
@@ -1098,7 +1100,8 @@ keep_weighted_families(struct oh_state *state, int level) {
 
   /* A Level 1 context has no particle buffer. */
   for (i=0; i<nn && keep; i++)
-    if (exceeds_load_limit(state, i, load[i], common_level) ||
+    if (exceeds_load_limit(state, i, load[i], common_level,
+                           state->unreached_load) ||
         (level!=1 && held[i]>state->n_of_local_particles_limit))
       keep = FALSE;
   free(held);  free(load);
@@ -1870,30 +1873,32 @@ push_heap(int r, struct S_heap* heap, int greater,
   }
   hnode[n] = r;  index[r] = n;
 }
-/* The first of the processes above the target whose particles are enough for
-   the deficit. Among the first few without such a process it is the one with
-   the most to give. */
+/* Of the processes above the target, take the one with the most to spare whose
+   particles are enough for the deficit, or the one with the most particles (in
+   terms of load) if none has enough. Looking at all of them matters: a process
+   left with more particles than it should have can overfill its buffer. */
 static int
 pop_giver_with_enough(struct oh_state *state, double deficit,
                       const struct S_heap_key *key) {
-  enum { TRIES = 8 };
   struct S_heap *heap=&state->greater_heap;
-  int passed[TRIES], n=0, best=0, i, giver;
+  int i, giver=0, enough=FALSE;
   double most=-1.0;
 
-  while (n<TRIES && heap->n) {
-    int k=pop_heap(heap, 1, key);
+  for (i=1; i<=heap->n; i++) {
+    int k=heap->node[i];
     double movable=oh_region_load(state->total_particles_global[k],
                                   state->region_weights[k]);
-    passed[n] = k;
-    if (movable>most) { most = movable;  best = n; }
-    n++;
-    if (movable>=deficit)  break;
+    if (movable>=deficit) {
+      if (!enough || heap_key_greater(key, k, heap->node[giver]))  giver = i;
+      enough = TRUE;
+      if (i==1)  break;                 /* the top of the heap */
+    } else if (!enough && movable>most) {
+      most = movable;  giver = i;
+    }
   }
-  giver = passed[best];
-  for (i=0; i<n; i++)
-    if (i!=best)  push_heap(passed[i], heap, 1, key);
-  return(giver);
+  i = heap->node[giver];
+  remove_heap(heap, 1, giver, key);
+  return(i);
 }
 static int
 pop_heap(struct S_heap* heap, int greater, const struct S_heap_key *key) {

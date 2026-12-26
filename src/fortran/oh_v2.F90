@@ -403,6 +403,7 @@ module ohhelp_v2
   public :: oh_context_is_level3_configured
   public :: oh_particle_adapter_associated
   public :: oh_context_set_region_weights
+  public :: oh_context_set_process_loads
   public :: oh_context_set_particle_mpi_type
   public :: oh_context_set_particle_adapter
   public :: oh_context_bind_particles
@@ -487,6 +488,14 @@ module ohhelp_v2
       type(c_ptr), value :: context
       type(c_ptr), value :: weights
       integer(c_int), value :: weight_count
+    end subroutine
+
+    subroutine c_oh_context_set_process_loads(context, loads, load_count) &
+        bind(C, name="oh_fortran_context_set_process_loads")
+      import :: c_ptr, c_int
+      type(c_ptr), value :: context
+      type(c_ptr), value :: loads
+      integer(c_int), value :: load_count
     end subroutine
 
     function c_oh_context_region_count(context) &
@@ -1139,6 +1148,23 @@ contains
       if (size(weights) > 0) weights_ptr = c_loc(weights(1))
     end if
     call c_oh_context_set_region_weights(context%ptr, weights_ptr, weight_count)
+  end subroutine
+
+  !> Load that every process has whatever particles it holds, in the unit of a
+  !> region load (particles times region weight). Without loads they are removed.
+  subroutine oh_context_set_process_loads(context, loads)
+    type(oh_context_handle), intent(in) :: context
+    real(c_double), target, intent(in), optional :: loads(:)
+    type(c_ptr) :: loads_ptr
+    integer(c_int) :: load_count
+
+    loads_ptr = c_null_ptr
+    load_count = -1_c_int
+    if (present(loads)) then
+      load_count = int(size(loads), c_int)
+      if (size(loads) > 0) loads_ptr = c_loc(loads(1))
+    end if
+    call c_oh_context_set_process_loads(context%ptr, loads_ptr, load_count)
   end subroutine
 
   subroutine oh_context_set_particle_mpi_type(context, fortran_type)

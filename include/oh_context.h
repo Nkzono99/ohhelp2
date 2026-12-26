@@ -35,6 +35,12 @@ int oh_context_is_level3_configured(const oh_context *context);
 void oh_context_set_region_weights(oh_context *context, const double *weights);
 void oh_context_set_region_weights_n(oh_context *context,
                                      const double *weights, int weight_count);
+/* Load that a process has whatever particles it holds, in the unit of a region
+   load (particles times region weight), one value per process. All processes
+   have to pass the same values. A negative value stands for a process that is
+   faster than its particles say. Passing NULL, or zeros only, removes them. */
+void oh_context_set_process_loads_n(oh_context *context, const double *loads,
+                                    int load_count);
 /* Passing MPI_DATATYPE_NULL resets to the default byte datatype. */
 void oh_context_set_particle_mpi_type(oh_context *context, MPI_Datatype type);
 /* Passing NULL resets particle movement to the default S_particle adapter. */

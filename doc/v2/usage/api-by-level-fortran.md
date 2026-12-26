@@ -34,6 +34,7 @@ type(oh_context_handle) :: ctx
 | `oh_context_create` / `oh_context_destroy` | context を作る、消す |
 | `oh_context_configure_particles` | species の数と、負荷の上限（`maxfrac`） |
 | `oh_context_set_region_weights` | [領域の重み](v2-particle-and-weight-fortran.md#領域の重み) |
+| `oh_context_set_process_loads` | [process に固有の負荷](v2-particle-and-weight-fortran.md#process-に固有の負荷) |
 | `oh_context_configure_level3` | [領域と場の設定](level3-geometry.md)。Level 1・2 でも領域の部分は要る |
 | `oh_context_get_level3_geometry` | 領域の範囲と境界を受け取る |
 | `oh_context_bind_region_ids` / `oh_context_get_region_ids` | `sdid` を結び付ける、写し取る |

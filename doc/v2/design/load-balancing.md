@@ -31,6 +31,51 @@ When a weighted rebalance chooses how many particles to transfer from a donor
 region, it rounds up the receiver's load deficit divided by the donor region
 weight and caps the result by the donor's available integer particle count.
 
+## Loads of a Process
+
+A process can have work that stays with it whatever particles it holds, such as
+injecting particles into its region or writing output for others. Its load is
+then
+
+```text
+process load = own load + load of the primary particles + load of the secondary particles
+```
+
+in the unit of a region load. A negative own load stands for a process that
+gets through its particles faster than the region weights say.
+
+The target is no longer the average. It is the level that the region loads
+reach when they are poured over the processes like water over an uneven floor:
+`sum(max(0, level - own load)) = total weighted load`. A process whose own load
+is above the level gets no particles, and the others share what it cannot take.
+The limit of a process is `max(level, own load) + level * maxfrac / 100`.
+
+Some rules of the rebalance take the particles into account that a process has
+left, because a process with a large own load may have few. The process that
+gives first is the one with the most load above the level, counting no more
+than its particles; if these are too few to fill up the helper, the next ones
+are tried. A helper stays with the region it helped before only if that
+region has enough particles to fill it up. And a process helps one region only,
+so that some processes can stay above the level. The largest excess is
+remembered and added to the limit, since rebalancing again right away would not
+get further; it fades by 1% per `transbound`, so that the schedule tries again
+as the loads change.
+
+Adding the same amount to all own loads does not change who gets how many
+particles in a rebalance, but it raises the level and with it the limit.
+
+Without own loads (`NULL`, or zeros only) none of this applies and the schedule
+is the one described above, bit for bit. With own loads the weighted path is
+used even if all region weights are `1.0`.
+
+```c
+oh_context_set_process_loads_n(ctx, loads, nranks);   /* NULL removes them */
+```
+
+```fortran
+call oh_context_set_process_loads(ctx, loads)         ! without loads: removes them
+```
+
 ## C
 
 ```c

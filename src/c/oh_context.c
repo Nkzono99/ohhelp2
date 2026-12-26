@@ -615,6 +615,7 @@ oh_context_init_level1_state(struct oh_state *state, int **sdid, int nspec,
   state->stats_mode = stats;
   state->report_iteration = repiter;
   state->weighted_load_balancing = FALSE;
+  oh1_free_process_loads_state(state);
   state->n_of_particles = 0;
   state->total_load = 0.0;
   state->n_of_local_particles_max = 0;
@@ -751,6 +752,7 @@ oh_context_destroy(struct oh_state *context) {
   free_context_level2_storage(context);
   free_context_level1_storage(context);
   oh1_free_step_exchange_state(context);
+  oh1_free_process_loads_state(context);
   free_context_particle_type(context);
   free_context_region_id_storage(context);
   free(context->region_weights);
@@ -959,6 +961,20 @@ oh_context_set_region_weights_n(struct oh_state *context,
                   "this context, got %d", context->n_of_nodes,
                   weight_count);
   oh_context_set_region_weights(context, weights);
+}
+
+void
+oh_context_set_process_loads_n(struct oh_state *context, const double *loads,
+                               int load_count) {
+  context = context_or_default(context);
+  if (loads && load_count != context->n_of_nodes)
+    local_errstop("oh_context_set_process_loads_n() requires %d loads for "
+                  "this context, got %d", context->n_of_nodes, load_count);
+  oh1_set_process_loads_state(context, loads);
+  if (context_is_default(context)) {
+    weightedLoadBalancing = context->weighted_load_balancing;
+    oh1_sync_default_state();
+  }
 }
 
 int

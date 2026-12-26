@@ -95,6 +95,11 @@ program test_oh_context_particle_layout_guard_fortran
     call oh_context_destroy(context)
     call oh_context_set_region_weights(context, weights)
   end if
+  if (trim(mode_arg) == "null-process-loads") then
+    weights = 1.0_c_double
+    call oh_context_destroy(context)
+    call oh_context_set_process_loads(context, weights)
+  end if
   if (trim(mode_arg) == "default-weights-before-init") then
     weights = 1.0_c_double
     context = oh_default_context()
@@ -155,6 +160,13 @@ program test_oh_context_particle_layout_guard_fortran
   if (trim(mode_arg) == "long-weights-configured") then
     long_weights = 1.0_c_double
     call oh_context_set_region_weights(context, long_weights)
+  end if
+  if (trim(mode_arg) == "long-process-loads-configured") then
+    long_weights = 1.0_c_double
+    call oh_context_set_process_loads(context, long_weights)
+  end if
+  if (trim(mode_arg) == "short-process-loads-configured") then
+    call oh_context_set_process_loads(context, empty_weights)
   end if
   if (trim(mode_arg) == "short-weights-n2-configured") then
     weights = 1.0_c_double

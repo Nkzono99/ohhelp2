@@ -51,6 +51,9 @@ main(int argc, char **argv) {
   oh_context_set_region_weights_n(context, weights.data(),
                                   static_cast<int>(weights.size()));
   oh_context_set_region_weights(context, nullptr);
+  oh_context_set_process_loads_n(context, weights.data(),
+                                 static_cast<int>(weights.size()));
+  oh_context_set_process_loads_n(context, nullptr, 0);
 
   assert(oh_particle_adapter_make_byte_type(sizeof(CustomParticle),
                                             &particle_type) == MPI_SUCCESS);

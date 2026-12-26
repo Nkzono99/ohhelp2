@@ -8,6 +8,7 @@
 */
 #define EXTERN
 #define OH_DEFINE_STATS
+#include <math.h>
 #include "ohhelp1.h"
 #include "ohhelp1_internal.h"
 #include "oh_context_internal.h"
@@ -23,6 +24,11 @@ static void  exchange_histograms_state(struct oh_state *state,
                                        int anywhere);
 static void  count_stay_state(struct oh_state *state);
 static int   keep_weighted_families(struct oh_state *state, int level);
+static double process_load(const struct oh_state *state, int process);
+static double common_load_level(const struct oh_state *state);
+static int   exceeds_load_limit(const struct oh_state *state, int process,
+                                double load, double common_level);
+static void  update_weighted_mode(struct oh_state *state);
 static int   compare_double(const void* x, const void* y);
 static dint  assign_particles_state(struct oh_state *state, dint npr, dint npt,
                                     struct S_node *ch, int incgp, int *nget);
@@ -50,6 +56,8 @@ static void  push_heap(int id, struct S_heap* heap, int greater,
                        const struct S_heap_key *key);
 static int   pop_heap(struct S_heap* heap, int greater,
                       const struct S_heap_key *key);
+static int   pop_giver_with_enough(struct oh_state *state, double deficit,
+                                   const struct S_heap_key *key);
 static void  remove_heap(struct S_heap* heap, int greater, int rem,
                          const struct S_heap_key *key);
 static int   heap_key_greater(const struct S_heap_key *key, int left,
@@ -274,6 +282,7 @@ init1(int **sdid, int nspec, int maxfrac, int **nphgram,
   reportIteration = repiter;
   oh1_sync_default_state();
   oh1_reset_step_exchange_state(&OhDefaultState);
+  oh1_free_process_loads_state(&OhDefaultState);
   OhDefaultState.particle_accounting_bound = 1;
   OhDefaultState.n_of_particles_local_ownership = nphgram_ownership;
   OhDefaultState.total_particles_next_ownership = totalp_ownership;
@@ -314,7 +323,7 @@ oh1_set_region_weights_state(struct oh_state *state, const double *weights) {
     local_errstop("oh1_set_region_weights() must be called after oh_init()");
   if (!weights) {
     for (i=0; i<state->n_of_nodes; i++) state->region_weights[i] = 1.0;
-    state->weighted_load_balancing = FALSE;
+    update_weighted_mode(state);
     return;
   }
   for (i=0; i<state->n_of_nodes; i++) {
@@ -323,8 +332,73 @@ oh1_set_region_weights_state(struct oh_state *state, const double *weights) {
       local_errstop("region weight[%d] must be finite and greater than zero", i);
     state->region_weights[i] = w;
   }
+  update_weighted_mode(state);
+}
+static void
+update_weighted_mode(struct oh_state *state) {
   state->weighted_load_balancing =
-    oh_region_weights_use_weighted_mode(weights, state->n_of_nodes);
+    state->process_loads != NULL ||
+    oh_region_weights_use_weighted_mode(state->region_weights,
+                                        state->n_of_nodes);
+}
+void
+oh1_free_process_loads_state(struct oh_state *state) {
+  free(state->process_loads);
+  state->process_loads = NULL;
+  state->unreached_load = 0.0;
+}
+void
+oh1_set_process_loads_state(struct oh_state *state, const double *loads) {
+  int i, nn=state->n_of_nodes, all_zero=TRUE;
+
+  if (loads && (!state->region_weights || nn<=0 || state->n_of_species<=0))
+    local_errstop("oh_context_set_process_loads_n(): context has no configured "
+                  "regions; call oh_context_configure_particles(), "
+                  "oh3_init_raw(), or equivalent before setting process loads");
+  for (i=0; loads && i<nn; i++) {
+    if (!isfinite(loads[i]))
+      local_errstop("process load[%d] must be finite", i);
+    if (loads[i]!=0.0)  all_zero = FALSE;
+  }
+  if (all_zero) {
+    oh1_free_process_loads_state(state);
+    if (state->region_weights)  update_weighted_mode(state);
+    return;
+  }
+  if (!state->process_loads)
+    state->process_loads =
+      (double*)mem_alloc(sizeof(double), 2*nn, "ProcessLoads");
+  for (i=0; i<nn; i++)
+    state->process_loads[i] = state->process_loads[nn+i] = loads[i];
+  qsort(state->process_loads+nn, nn, sizeof(double), compare_double);
+  update_weighted_mode(state);
+}
+static double
+process_load(const struct oh_state *state, int process) {
+  return(state->process_loads ? state->process_loads[process] : 0.0);
+}
+/* The load that every process gets when the particles are spread evenly in terms
+   of load. A process whose own load is above it gets no particles. */
+static double
+common_load_level(const struct oh_state *state) {
+  int nn=state->n_of_nodes;
+
+  if (!state->process_loads)  return(state->total_load/nn);
+  return(oh_load_fill_level(state->process_loads+nn, nn, state->total_load));
+}
+/* A process helps one region only, so that with process loads a rebalance can
+   leave some processes above the common level. What it could not reach is added
+   to the limit, because rebalancing again right away would not get further. */
+static int
+exceeds_load_limit(const struct oh_state *state, int process, double load,
+                   double common_level) {
+  double base, tolerance;
+
+  if (!state->process_loads)  return(load>state->n_of_local_load_max);
+  base = state->process_loads[process];
+  if (base<common_level)  base = common_level;
+  tolerance = 0.01*state->max_fraction + state->unreached_load;
+  return(load > base + tolerance*(common_level>0.0 ? common_level : 0.0));
 }
 void
 oh1_set_region_weights(const double *weights) {
@@ -556,6 +630,7 @@ transbound1_state(struct oh_state *state, int currmode, int stats, int level) {
   state->n_of_local_particles_max = nofp*(state->max_fraction+100)/100/nn;
   state->n_of_local_load_max =
     oh_load_limit(state->total_load, state->max_fraction, nn);
+  state->unreached_load *= 0.99;        /* the loads change: try again later */
   state->acc_mode = Mode_Is_Any(currmode) ? 1 : 0;
   if (oh_context_is_default_state(state)) {
     nOfLoad = state->total_load;
@@ -788,7 +863,7 @@ try_primary1_state(struct oh_state *state, int currmode, int level, int stats) {
   int nn=state->n_of_nodes, ns=state->n_of_species, nnns=nn*ns;
   int me=state->my_rank, nlpmax=state->n_of_local_particles_max;
   int weighted=state->weighted_load_balancing;
-  double nlpmax_weighted=state->n_of_local_load_max;
+  double common_level=weighted ? common_load_level(state) : 0.0;
   dint *totalp_global=state->total_particles_global;
   double *total_load_global=state->total_load_global;
   int *subdomain_id=state->subdomain_id;
@@ -804,7 +879,9 @@ try_primary1_state(struct oh_state *state, int currmode, int level, int stats) {
                    Mode_Acc(currmode)?"anywhere":"normal"));
   for (i=0; i<nn; i++) {
     if (weighted) {
-      if (total_load_global[i]>nlpmax_weighted) return(FALSE);
+      if (exceeds_load_limit(state, i, total_load_global[i]+
+                             process_load(state, i), common_level))
+        return(FALSE);
     } else if (totalp_global[i]>nlpmax) return(FALSE);
   }
   if (stats) stats_primary_comm_state(state, currmode);
@@ -967,7 +1044,7 @@ keep_weighted_families(struct oh_state *state, int level) {
   int nn=state->n_of_nodes;
   double *weights=state->region_weights;
   struct S_node *nodes=state->nodes, *node, *ch;
-  double *load, *sorted;
+  double *load, *sorted, common_level=common_load_level(state);
   dint *held;
   int i, n, keep=TRUE;
 
@@ -977,7 +1054,8 @@ keep_weighted_families(struct oh_state *state, int level) {
   for (i=0; i<nn; i++) {
     int parent=nodes[i].parentid;
     held[i] = (dint)nodes[i].stay.prime + nodes[i].stay.sec;
-    load[i] = oh_region_load(nodes[i].stay.prime, weights[i]);
+    load[i] = process_load(state, i) +
+              oh_region_load(nodes[i].stay.prime, weights[i]);
     if (parent>=0)
       load[i] += oh_region_load(nodes[i].stay.sec, weights[parent]);
   }
@@ -1020,7 +1098,7 @@ keep_weighted_families(struct oh_state *state, int level) {
 
   /* A Level 1 context has no particle buffer. */
   for (i=0; i<nn && keep; i++)
-    if (load[i]>state->n_of_local_load_max ||
+    if (exceeds_load_limit(state, i, load[i], common_level) ||
         (level!=1 && held[i]>state->n_of_local_particles_limit))
       keep = FALSE;
   free(held);  free(load);
@@ -1462,7 +1540,6 @@ rebalance1_state(struct oh_state *state, int currmode, int level, int stats) {
   dint npavein=npavefloor+(npfracin==0 ? 0 : 1), npaveout=npavein;
   int i, j, k, bot, pm=Mode_PS(currmode)-1, me=state->my_rank;
   int weighted=state->weighted_load_balancing;
-  double total_load=state->total_load;
   dint *totalp_global=state->total_particles_global;
   double *total_load_global=state->total_load_global;
   double *region_weights=state->region_weights;
@@ -1480,17 +1557,31 @@ rebalance1_state(struct oh_state *state, int currmode, int level, int stats) {
   Verbose(2,vprint("rebalance"));
 
   if (weighted) {
-    double target = total_load / nn;
+    double target = common_load_level(state);
+    /* The process with the largest load gives first. With process loads the
+       order follows what it can give: what it has above the target, but not
+       more than its particles. */
+    double *surplus = state->process_loads ?
+      (double*)mem_alloc(sizeof(double), nn, "SurplusLoad") : NULL;
+    struct S_heap_key giver_key = heap_key;
 
     less_heap->n = greater_heap->n = 0;
     for (i=0; i<nn; i++) greater_heap->index[i] = 0;
+    if (surplus) {
+      giver_key.loads = surplus;
+      for (i=0; i<nn; i++) {
+        double movable = total_load_global[i];
+        total_load_global[i] += process_load(state, i);
+        surplus[i] = fmin(total_load_global[i]-target, movable);
+      }
+    }
 
     for (i=0,bot=0,node=nodes_next; i<nn; i++,node++) {
       if (total_load_global[i]<target) {
         push_heap(i, less_heap, 0, &heap_key);
         node_queue[bot++] = node;
       } else {
-        push_heap(i, greater_heap, 1, &heap_key);
+        push_heap(i, greater_heap, 1, &giver_key);
       }
       *node = nodes[i];
       node->child = NULL;
@@ -1502,10 +1593,17 @@ rebalance1_state(struct oh_state *state, int currmode, int level, int stats) {
       int get, h;
       j = pop_heap(less_heap, 0, &heap_key);
       node = nodes_next + j;
-      if ((k=node->parentid)>=0 && (h=greater_heap->index[k]))
-        remove_heap(greater_heap, 1, h, &heap_key);
+      /* Stay with the region helped so far, if it has enough to give (it
+         always has without process loads). */
+      if ((k=node->parentid)>=0 && (h=greater_heap->index[k]) &&
+          (!surplus || oh_region_load(totalp_global[k], region_weights[k]) >=
+                       target-total_load_global[j]))
+        remove_heap(greater_heap, 1, h, &giver_key);
+      else if (surplus)
+        k = pop_giver_with_enough(state, target-total_load_global[j],
+                                  &giver_key);
       else
-        k = pop_heap(greater_heap, 1, &heap_key);
+        k = pop_heap(greater_heap, 1, &giver_key);
       get = oh_weighted_transfer_count(target, total_load_global[j],
                                        region_weights[k], totalp_global[k]);
       moved_load = oh_region_load(get, region_weights[k]);
@@ -1515,14 +1613,29 @@ rebalance1_state(struct oh_state *state, int currmode, int level, int stats) {
       node->sibling = parent->child;
       parent->child = node;
       totalp_global[k] -= get;
-      total_load_global[k] = oh_load_after_transfer(total_load_global[k], get,
-                                                    region_weights[k]);
+      if (surplus) {
+        double movable = oh_region_load(totalp_global[k], region_weights[k]);
+        total_load_global[k] = process_load(state, k) + movable;
+        surplus[k] = fmin(total_load_global[k]-target, movable);
+      } else {
+        total_load_global[k] = oh_load_after_transfer(total_load_global[k], get,
+                                                      region_weights[k]);
+      }
       total_load_global[j] += moved_load;
       if (total_load_global[k]<target && greater_heap->n>0) {
         push_heap(k, less_heap, 0, &heap_key);  node_queue[bot++] = parent;
       } else {
-        push_heap(k, greater_heap, 1, &heap_key);
+        push_heap(k, greater_heap, 1, &giver_key);
       }
+    }
+    if (surplus) {
+      state->unreached_load = 0.0;
+      for (i=0; i<nn && target>0.0; i++) {
+        double base=process_load(state, i), over;
+        over = (total_load_global[i] - (base>target ? base : target)) / target;
+        if (over>state->unreached_load)  state->unreached_load = over;
+      }
+      free(surplus);
     }
     root = nodes_next + greater_heap->node[1];
     root->parentid = -1;  root->parent = root->sibling = NULL;
@@ -1756,6 +1869,31 @@ push_heap(int r, struct S_heap* heap, int greater,
     hnode[n] = q;  index[q] = n;
   }
   hnode[n] = r;  index[r] = n;
+}
+/* The first of the processes above the target whose particles are enough for
+   the deficit. Among the first few without such a process it is the one with
+   the most to give. */
+static int
+pop_giver_with_enough(struct oh_state *state, double deficit,
+                      const struct S_heap_key *key) {
+  enum { TRIES = 8 };
+  struct S_heap *heap=&state->greater_heap;
+  int passed[TRIES], n=0, best=0, i, giver;
+  double most=-1.0;
+
+  while (n<TRIES && heap->n) {
+    int k=pop_heap(heap, 1, key);
+    double movable=oh_region_load(state->total_particles_global[k],
+                                  state->region_weights[k]);
+    passed[n] = k;
+    if (movable>most) { most = movable;  best = n; }
+    n++;
+    if (movable>=deficit)  break;
+  }
+  giver = passed[best];
+  for (i=0; i<n; i++)
+    if (i!=best)  push_heap(passed[i], heap, 1, key);
+  return(giver);
 }
 static int
 pop_heap(struct S_heap* heap, int greater, const struct S_heap_key *key) {

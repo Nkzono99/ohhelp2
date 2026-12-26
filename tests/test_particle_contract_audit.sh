@@ -1654,6 +1654,16 @@ check_present 'oh_context_set_region_weights_n(context, weights' \
   tests/test_public_headers_cxx.cpp
 check_present 'short-weights-n' tests/test_oh_context_particle_layout_guard.c
 check_present 'short-weights-n' scripts/docker-build-test.sh
+check_present 'oh_context_set_process_loads_n' include/oh_context.h
+check_present 'oh_fortran_context_set_process_loads' include/oh_fortran_v2.h
+check_present 'oh_context_set_process_loads(ctx, loads)' \
+  doc/v2/design/load-balancing.md
+check_present 'oh_context_set_process_loads_n(ctx, loads, nranks)' \
+  doc/v2/usage/v2-particle-and-weight.md
+check_present 'oh_context_set_process_loads(ctx, loads)' \
+  doc/v2/usage/v2-particle-and-weight-fortran.md
+check_present 'process-loads' scripts/docker-build-test.sh
+check_present 'test_transfer_process_loads' scripts/docker-build-test.sh
 check_present 'oh_fortran_context_region_count' include/oh_fortran_v2.h
 check_present 'oh_fortran_context_is_level3_configured' include/oh_fortran_v2.h
 check_present 'oh_context_region_count(context)' tests/test_oh_v2_fortran.F90

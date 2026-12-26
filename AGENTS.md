@@ -31,7 +31,10 @@ Changes keep these contracts:
 - Weighted load: each region has a `real(8)` / `double` weight; region load =
   local particle count in that region times region weight; balancing target =
   total weighted load divided by node count; transfer schedules still move
-  integer particle counts.
+  integer particle counts. A process can have a load of its own on top of its
+  particles (`oh_context_set_process_loads_n()`); the target is then the level
+  that the region loads reach when they fill up the processes. Without process
+  loads the schedule stays what it is, bit for bit.
 - `doc/v1/markdown/` is generated from the PDFs by
   `scripts/convert_pdfs_to_md.py` and must stay reproducible. Check with
   `bash scripts/check-v1-markdown.sh` (Python 3.10 or newer and

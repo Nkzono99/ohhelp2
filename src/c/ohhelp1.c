@@ -57,6 +57,7 @@ static void  push_heap(int id, struct S_heap* heap, int greater,
                        const struct S_heap_key *key);
 static int   pop_heap(struct S_heap* heap, int greater,
                       const struct S_heap_key *key);
+static double load_to_give(double load, double target, double movable);
 static int   pop_giver_with_enough(struct oh_state *state, double deficit,
                                    const struct S_heap_key *key);
 static void  remove_heap(struct S_heap* heap, int greater, int rem,
@@ -1575,7 +1576,7 @@ rebalance1_state(struct oh_state *state, int currmode, int level, int stats) {
       for (i=0; i<nn; i++) {
         double movable = total_load_global[i];
         total_load_global[i] += process_load(state, i);
-        surplus[i] = fmin(total_load_global[i]-target, movable);
+        surplus[i] = load_to_give(total_load_global[i], target, movable);
       }
     }
 
@@ -1619,7 +1620,7 @@ rebalance1_state(struct oh_state *state, int currmode, int level, int stats) {
       if (surplus) {
         double movable = oh_region_load(totalp_global[k], region_weights[k]);
         total_load_global[k] = process_load(state, k) + movable;
-        surplus[k] = fmin(total_load_global[k]-target, movable);
+        surplus[k] = load_to_give(total_load_global[k], target, movable);
       } else {
         total_load_global[k] = oh_load_after_transfer(total_load_global[k], get,
                                                       region_weights[k]);
@@ -1873,6 +1874,13 @@ push_heap(int r, struct S_heap* heap, int greater,
   }
   hnode[n] = r;  index[r] = n;
 }
+/* What a process has above the target, but not more than its particles. */
+static double
+load_to_give(double load, double target, double movable) {
+  double excess=load-target;
+  return(excess<movable ? excess : movable);
+}
+
 /* Of the processes above the target, take the one with the most to spare whose
    particles are enough for the deficit, or the one with the most particles (in
    terms of load) if none has enough. Looking at all of them matters: a process

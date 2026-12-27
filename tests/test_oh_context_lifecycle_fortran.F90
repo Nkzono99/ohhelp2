@@ -225,7 +225,8 @@ program test_oh_context_lifecycle_fortran
       if (pbase_x_values(3) <= 0_c_int) stop 32
     end if
   end if
-  call run_weighted_load_rebalance_test(adapter, rank, nranks)
+  call run_weighted_load_rebalance_test(adapter, rank, nranks, .false.)
+  call run_weighted_load_rebalance_test(adapter, rank, nranks, .true.)
   call run_region_weight_reset_behavior_test(adapter, rank, nranks)
   call run_legacy_passive_bounds_test(rank, nranks)
   call run_injected_accounting_contract_test(adapter, rank, nranks)
@@ -552,10 +553,14 @@ contains
     deallocate(nphgram)
   end subroutine
 
-  subroutine run_weighted_load_rebalance_test(adapter, rank_value, nranks_value)
+  !> Process 0 is slower, because of its region or for a reason of its own:
+  !> process 1 takes its particle in both cases.
+  subroutine run_weighted_load_rebalance_test(adapter, rank_value, nranks_value, &
+                                              by_process)
     type(oh_particle_adapter_handle), intent(in) :: adapter
     integer, intent(in) :: rank_value
     integer, intent(in) :: nranks_value
+    logical, intent(in) :: by_process
     type(oh_context_handle) :: context
     type(pic_particle), target :: particles(16)
     integer(c_int), target :: sdid(2)
@@ -607,7 +612,11 @@ contains
                                    OH_PARTICLES_BORROWED)
     call oh_context_bind_particle_accounting(context, nphgram_ptr, totalp_ptr, &
                                              pbase_ptr, OH_PARTICLES_BORROWED)
-    call oh_context_set_region_weights(context, weights)
+    if (by_process) then
+      call oh_context_set_process_loads(context, [2.0_c_double, 0.0_c_double])
+    else
+      call oh_context_set_region_weights(context, weights)
+    end if
     call oh_context_set_total_particles(context)
 
     mode_value = oh_context_transbound3(context, OH_MODE_NORMAL_PRIMARY, &
@@ -688,6 +697,8 @@ contains
                                              pbase_ptr, OH_PARTICLES_BORROWED)
     call oh_context_set_region_weights(context, weights)
     call oh_context_set_region_weights(context)
+    call oh_context_set_process_loads(context, [2.0_c_double, 0.0_c_double])
+    call oh_context_set_process_loads(context)
     call oh_context_set_total_particles(context)
 
     mode_value = oh_context_transbound3(context, OH_MODE_NORMAL_PRIMARY, &

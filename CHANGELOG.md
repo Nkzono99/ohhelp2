@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- `oh_context_set_process_loads_n()` (Fortran: `oh_context_set_process_loads()`)
+  gives a process a load of its own, for work that stays with it whatever
+  particles it holds. The weighted schedule then evens out the sum of this load
+  and the load of the particles. Without process loads the schedule does not
+  change.
+
 ## v2.7.2 - 2026-12-25
 
 ### Fixed

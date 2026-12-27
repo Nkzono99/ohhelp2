@@ -103,6 +103,16 @@ oh_fortran_context_set_region_weights(oh_context *context,
   oh_context_set_region_weights_n(context, weights, weight_count);
 }
 
+void
+oh_fortran_context_set_process_loads(oh_context *context, const double *loads,
+                                     int load_count) {
+  context = require_fortran_context(context, "oh_context_set_process_loads()");
+  if (!loads && load_count >= 0)
+    local_errstop("oh_context_set_process_loads() requires %d loads for this context, got %d",
+                  context->n_of_nodes, load_count);
+  oh_context_set_process_loads_n(context, loads, load_count);
+}
+
 int
 oh_fortran_context_region_count(oh_context *context) {
   context = require_fortran_context(context, "oh_context_region_count()");

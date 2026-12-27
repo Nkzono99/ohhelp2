@@ -24,6 +24,8 @@ void oh_fortran_context_configure_particles(oh_context *context, int nspec,
 void oh_fortran_context_set_region_weights(oh_context *context,
                                            const double *weights,
                                            int weight_count);
+void oh_fortran_context_set_process_loads(oh_context *context,
+                                          const double *loads, int load_count);
 int oh_fortran_context_region_count(oh_context *context);
 int oh_fortran_context_is_level3_configured(oh_context *context);
 void oh_fortran_context_set_particle_mpi_type(oh_context *context,

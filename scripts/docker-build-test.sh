@@ -392,7 +392,7 @@ $MPICC -Iinclude -Isrc/c tests/test_oh_default_family_comms.c \
   -o build/docker/test_oh_default_family_comms
 run_mpi -n 4 build/docker/test_oh_default_family_comms
 run_mpi -n 5 build/docker/test_oh_default_family_comms
-$MPICC -Iinclude tests/test_oh_stable_secondary.c \
+$MPICC -Iinclude -Isrc/c tests/test_oh_stable_secondary.c \
   $C_CORE_OBJS \
   -o build/docker/test_oh_stable_secondary
 run_mpi -n 4 build/docker/test_oh_stable_secondary
@@ -401,6 +401,9 @@ run_mpi -n 8 build/docker/test_oh_stable_secondary 2 2 2 200
 run_mpi -n 4 build/docker/test_oh_stable_secondary 4 1 1 400 weighted
 run_mpi -n 5 build/docker/test_oh_stable_secondary 5 1 1 400 weighted
 run_mpi -n 8 build/docker/test_oh_stable_secondary 2 2 2 400 weighted
+run_mpi -n 4 build/docker/test_oh_stable_secondary 4 1 1 400 process-loads
+run_mpi -n 5 build/docker/test_oh_stable_secondary 5 1 1 500 process-loads
+run_mpi -n 8 build/docker/test_oh_stable_secondary 2 2 2 500 process-loads
 $MPICC -Iinclude -Isrc/c tests/test_oh_inject_beside_helped.c \
   $C_CORE_OBJS \
   -o build/docker/test_oh_inject_beside_helped
@@ -571,6 +574,13 @@ expect_mpi_failure_log_contains \
   "oh_context_set_region_weights_n() requires 1 weights for this context, got 0" \
   "expected counted C context short region weights failure message" \
   -n 1 build/docker/test_oh_context_particle_layout_guard short-weights-n
+expect_mpi_failure_log_cases build/docker/test_oh_context_particle_layout_guard \
+  "expected C context process loads before configuration to fail" \
+  process-loads-before-configure "context has no configured regions" \
+  "expected short C context process loads to fail" short-process-loads \
+  "oh_context_set_process_loads_n() requires 1 loads for this context, got 0" \
+  "expected NaN C context process load to fail" nan-process-load \
+  "process load[0] must be finite"
 expect_mpi_failure_log_contains \
   "expected negative C context region weight to fail" \
   build/docker/c_context_negative_weight.err \
@@ -721,6 +731,14 @@ expect_mpi_failure_log_cases build/docker/test_oh_context_particle_layout_guard_
   null-inject "requires an associated context handle" \
   "expected Fortran NULL context region weights to fail" null-region-weights \
   "requires an associated context handle" \
+  "expected Fortran NULL context process loads to fail" null-process-loads \
+  "requires an associated context handle" \
+  "expected Fortran short process loads to fail" \
+  short-process-loads-configured \
+  "oh_context_set_process_loads() requires 1 loads for this context, got 0" \
+  "expected Fortran long process loads to fail" \
+  long-process-loads-configured \
+  "requires 1 loads for this context, got 2" \
   "expected Fortran default context weights before init to fail clearly" \
   default-weights-before-init "context has no configured regions" \
   "expected Fortran short region weights to fail" short-weights \
@@ -1190,7 +1208,7 @@ build/docker/oh_particle_adapter.o build/docker/oh_context.o \
 build/docker/oh_particle_storage.o \
 build/docker/ohhelp2.o build/docker/ohhelp3.o"
 for transfer_test in test_transfer_heap test_transfer_rebalance \
-  test_transfer_weighted_families; do
+  test_transfer_weighted_families test_transfer_process_loads; do
   $MPICC -Iinclude "tests/$transfer_test.c" $TRANSFER_TEST_OBJS -lm \
     -o "build/docker/$transfer_test"
   run_mpi -n 1 "build/docker/$transfer_test"

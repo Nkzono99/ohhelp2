@@ -117,3 +117,24 @@ oh_context_set_region_weights_n(ctx, weights, nranks);
 
 重みには、領域ごとに測った 1 粒子あたりの計算時間を使います。分担の計算は
 [Weighted Load Balancing](../design/load-balancing.md) にあります。
+
+## process に固有の負荷
+
+粒子の計算のほかに、特定の process だけが受け持つ仕事（粒子の注入、一部の process だけの出力や通信など）があるときは、
+その分を負荷として渡します。OhHelp は、その process が持つ粒子を減らして、合計の負荷をそろえます。
+
+```c
+double *loads = calloc(nranks, sizeof(double));
+loads[0] = 0.02;                          /* process 0 だけが、1 step に 20 ms の仕事をする */
+oh_context_set_process_loads_n(ctx, loads, nranks);
+```
+
+- 負荷は process に付きます。粒子がどの process へ動いても、その process に残る仕事だけを入れます。
+  粒子と一緒に動く仕事は、領域の重みに入れます。
+- 単位は「粒子数 × 重み」と同じです。重みが 1 粒子あたりの秒なら、負荷は 1 step あたりの秒です。
+- ほかの process を待つ時間は入れません。待ち時間は、粒子を減らしても短くなりません。
+- 負の値も渡せます。粒子の数と重みから見積もるより速い process を表します。
+- **全 process が、同じ transbound の前に、同じ値を渡します。**
+- 最後の引数は配列の長さで、process の数と違えば止まります。配列の代わりに `NULL` を渡すか、すべて 0 にすると、固有の負荷は無くなります。
+- 固有の負荷だけで全体の平均を超える process は、粒子をほかの process に渡しきっても、いちばん遅いまま残ります。
+- process は 1 つの領域しか手伝えないので、そろいきらないことがあります。そのときも、毎 step 組み直すことはありません。

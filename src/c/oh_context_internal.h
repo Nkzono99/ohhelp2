@@ -31,6 +31,10 @@ struct oh_state {
   int n_of_local_particles_max;
   double n_of_local_load_max;
   int weighted_load_balancing;
+  double *process_loads;        /* NULL, or [n_of_nodes] in process order and
+                                   then the same in ascending order */
+  double unreached_load;        /* how far the last rebalance left a process
+                                   above the common level, in levels */
   dint *n_of_particles_to_stay;
   struct S_step_exchange *step_exchange;
   int *total_particles;
@@ -184,6 +188,8 @@ void oh1_sync_default_state(void);
 int oh_context_is_default_state(const struct oh_state *state);
 void oh_context_validate_species_node_capacity(int n_of_nodes, int nspec,
                                                const char *api);
+void oh1_set_process_loads_state(struct oh_state *state, const double *loads);
+void oh1_free_process_loads_state(struct oh_state *state);
 void oh1_set_region_weights_state(struct oh_state *state,
                                   const double *weights);
 void oh_context_init_level1_state(struct oh_state *state, int **sdid,

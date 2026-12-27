@@ -83,6 +83,11 @@ main(int argc, char **argv) {
     (void)oh_context_max_local_particles_for_capacity(context, LLONG_MAX, 0,
                                                       1);
   }
+  if (argc > 1 && strcmp(argv[1], "process-loads-before-configure") == 0) {
+    double loads[1] = {1.0};
+
+    oh_context_set_process_loads_n(context, loads, 1);
+  }
   if (argc > 1 && strcmp(argv[1], "configure-zero-species") == 0)
     oh_context_configure_particles(context, 0, 0);
   if (argc > 1 && strcmp(argv[1], "configure-negative-maxfrac") == 0)
@@ -99,6 +104,16 @@ main(int argc, char **argv) {
     double weights[1] = {1.0};
 
     oh_context_set_region_weights_n(context, weights, 0);
+  }
+  if (argc > 1 && strcmp(argv[1], "short-process-loads") == 0) {
+    double loads[1] = {1.0};
+
+    oh_context_set_process_loads_n(context, loads, 0);
+  }
+  if (argc > 1 && strcmp(argv[1], "nan-process-load") == 0) {
+    double loads[1] = {NAN};
+
+    oh_context_set_process_loads_n(context, loads, 1);
   }
   if (argc > 1 && strcmp(argv[1], "negative-region-weight") == 0) {
     double weights[1] = {-1.0};

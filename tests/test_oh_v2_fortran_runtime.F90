@@ -52,6 +52,8 @@ program test_oh_v2_fortran_runtime
   call oh_context_configure_particles(context, 1_c_int, 20_c_int)
   call oh_context_set_region_weights(context, weights)
   call oh_context_set_region_weights(context)
+  call oh_context_set_process_loads(context, weights)
+  call oh_context_set_process_loads(context)
 
   call oh_particle_adapter_create_byte(adapter, c_sizeof(particle), ierr)
   if (ierr /= 0_c_int) stop 3

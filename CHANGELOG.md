@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.8.0 - 2026-12-28
 
 ### Added
 
@@ -9,6 +9,13 @@
   particles it holds. The weighted schedule then evens out the sum of this load
   and the load of the particles. Without process loads the schedule does not
   change.
+
+### Verification
+
+- `test_transfer_process_loads` checks the schedule with process loads for random
+  cases, and that equal loads give the schedule without them, bit for bit.
+- The unit, MPI and integration tests of MPIEMSES3D pass with this code. The main
+  loop of one of its production inputs took about 4% less time on 1000 processes.
 
 ## v2.7.2 - 2026-12-25
 

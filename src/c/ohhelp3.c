@@ -1247,6 +1247,9 @@ state_map_particle_to_neighbor(struct oh_state *state, double *x, double *y,
   else  SDOM = (int)((XYZ - thresh) *\
                      (STATE)->grid[DIM].light.rfsizeplus) + \
                (STATE)->grid[DIM].light.n;\
+  /* The quotient of a position just below the upper edge can round up to the\
+     number of subdomains, which has no entry in subdomains_float[]. */\
+  if (SDOM>=(STATE)->grid[DIM].n)  SDOM = (STATE)->grid[DIM].n - 1;\
 }
 #define Adjust_Subdomain(STATE,XYZ,DIM,SDOM,INC) {\
   if (XYZ<(STATE)->subdomains_float[SDOM][DIM][OH_LOWER])  SDOM-=INC;\

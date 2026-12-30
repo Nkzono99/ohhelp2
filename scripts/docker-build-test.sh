@@ -411,6 +411,12 @@ for storage in aos soa; do
   run_mpi -n 6 build/docker/test_oh_inject_beside_helped "$storage"
   run_mpi -n 8 build/docker/test_oh_inject_beside_helped "$storage"
 done
+$MPICC -Iinclude tests/test_oh_map_upper_edge.c \
+  $C_CORE_OBJS -lm \
+  -o build/docker/test_oh_map_upper_edge
+run_mpi -n 3 build/docker/test_oh_map_upper_edge
+run_mpi -n 5 build/docker/test_oh_map_upper_edge
+run_mpi -n 6 build/docker/test_oh_map_upper_edge
 $MPICC -Iinclude tests/test_oh_particle_guards.c \
   $C_CORE_OBJS \
   -o build/docker/test_oh_particle_guards

@@ -1,5 +1,26 @@
 # Changelog
 
+## v2.8.1 - 2026-12-30
+
+### Fixed
+
+- `oh_context_map_particle_to_subdomain()` (and the other Level 3 functions that
+  map a position to a region) read past the end of the table of the regions for
+  the last position below the upper edge of the system, for some sizes and
+  numbers of processes. The position times the reciprocal of the region width
+  rounds up to the number of regions there. The region it returned did not
+  exist, or was another one on the x and y axes, and the next transbound stopped
+  with "SoA region returned destination N outside node range". An SoA injection
+  maps every particle by its position, so a particle that enters through the
+  upper boundary meets this position once in about 10^12 injections: 2 of 10
+  production runs of MPIEMSES3D with 1000 processes stopped. An example is
+  z = 800 - 1.1e-13 with 40 regions of width 20.
+
+### Verification
+
+- `test_oh_map_upper_edge` compares the positions around every boundary with the
+  boundaries, for up to 130 cells per region; it fails with v2.8.0.
+
 ## v2.8.0 - 2026-12-28
 
 ### Added
